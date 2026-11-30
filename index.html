@@ -361,7 +361,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v50tg • сад в Telegram</div>
+  <div class="menu-version">v50.1tg • сад в Telegram</div>
 </div>
 
 <div id="toasts"></div>
@@ -2649,7 +2649,7 @@ function tgShare() {
   try {
     if (window.TelegramGameProxy && typeof window.TelegramGameProxy.shareScore === 'function') { window.TelegramGameProxy.shareScore(); return; }
   } catch(e) {}
-  const url = 'https://pancake-coder-ai.github.io/garden-tg/';
+  const url = 'https://t.me/SadovodSimulatorbot?game=Garden';
   const full = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
   try {
     if (tgWebApp && tgWebApp.openTelegramLink) { tgWebApp.openTelegramLink(full); return; }
