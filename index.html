@@ -361,7 +361,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.1tg • звёзды в саду</div>
+  <div class="menu-version">v51.2tg • звёзды в саду</div>
 </div>
 
 <div id="toasts"></div>
@@ -3190,7 +3190,7 @@ async function tgBuy(id) {
     const r = await fetch(TG_SHOP_API + '/buy', {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({initData: tgWebApp.initData, product: id})});
     const j = await r.json();
-    if (!j.invoice) { toast('Ошибка магазина'); sfx('error'); return; }
+    if (!j.invoice) { toast('⛔ ' + (j.error || 'error') + (j.tg ? ': ' + j.tg : '')); sfx('error'); return; }
     tgWebApp.openTelegramLink(j.invoice);
     tgPollPurchase(id);
   } catch(e) { toast('Нет связи с магазином'); }
