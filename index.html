@@ -361,7 +361,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v50.1tg • сад в Telegram</div>
+  <div class="menu-version">v50.4tg • сад в Telegram</div>
 </div>
 
 <div id="toasts"></div>
@@ -708,6 +708,7 @@ function defaultState() {
     premium:{owned:[],lastChest:0},
     ads:{watched:0},
     adBoosts:{coinUntil:0,growUntil:0},
+    tgTasks:{coins:0,double:0,grow:0,water:0,sub:false,subClicked:false},
     autoPlant:false,
     fortune:{day:0},
     weather:{id:'clear',changedAt:Date.now()},
@@ -2650,11 +2651,25 @@ function tgShare() {
     if (window.TelegramGameProxy && typeof window.TelegramGameProxy.shareScore === 'function') { window.TelegramGameProxy.shareScore(); return; }
   } catch(e) {}
   const url = 'https://t.me/SadovodSimulatorbot?game=Garden';
-  const full = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
+  const full = text + '\n' + url;
+  let copied = false;
   try {
-    if (tgWebApp && tgWebApp.openTelegramLink) { tgWebApp.openTelegramLink(full); return; }
+    if (tgWebApp && tgWebApp.writeToClipboard) { tgWebApp.writeToClipboard(full); copied = true; }
+    else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(full); copied = true; }
+    else {
+      const ta = document.createElement('textarea');
+      ta.value = full; document.body.appendChild(ta); ta.select();
+      copied = document.execCommand('copy');
+      ta.remove();
+    }
   } catch(e) {}
-  window.open(full, '_blank');
+  if (copied) {
+    toast('📋 Скопировано! Вставь в чат с другом');
+    if (tgWebApp && tgWebApp.HapticFeedback) { try { tgWebApp.HapticFeedback.notificationOccurred('success'); } catch(e) {} }
+  } else {
+    toast('📋 Отправь другу: ' + url);
+  }
+  sfx('reward');
 }
 
 // ============= ОФФЛАЙН-СИНХРОНИЗАЦИЯ =============
@@ -3091,6 +3106,71 @@ const AD_REWARDS = [
   {id:'grow', icon:'🌱', name:'x2 рост на 5 минут', desc:'Растения растут вдвое быстрее'},
   {id:'water', icon:'💧', name:'Великий полив', desc:'Все грядки мгновенно +40%'}
 ];
+const TG_CHANNEL_URL = 'https://t.me/gamehistoryP'; // канал разработчика
+const TG_TASKS = [
+  {id:'coins', icon:'💰', name:'Мешок монет', desc:'+150 × твой уровень монет', cd:2*3600000},
+  {id:'double', icon:'✨', name:'x2 монеты (5 мин)', desc:'Все монеты удваиваются', cd:4*3600000},
+  {id:'grow', icon:'🌱', name:'x2 рост (5 мин)', desc:'Растения растут вдвое быстрее', cd:4*3600000},
+  {id:'water', icon:'💧', name:'Великий полив', desc:'Все грядки мгновенно +40%', cd:2*3600000}
+];
+function renderTgTaskList(list) {
+  TG_TASKS.forEach(t => {
+    const last = state.tgTasks[t.id] || 0;
+    const left = t.cd - (Date.now() - last);
+    const ready = left <= 0;
+    const div = document.createElement('div'); div.className = 'shop-item';
+    let btn;
+    if (ready) btn = '<button>🎁 ЗАБРАТЬ</button>';
+    else {
+      const m = Math.max(1, Math.floor(left / 60000));
+      btn = '<button disabled>⏳ ' + Math.floor(m/60) + 'ч ' + (m%60) + 'м</button>';
+    }
+    div.innerHTML = '<span class="emoji">' + t.icon + '</span><div class="info"><div class="name">' + t.name + '</div><div class="sub">' + t.desc + '</div></div>' + btn;
+    if (ready) div.querySelector('button').onclick = () => tgClaimTask(t.id);
+    list.appendChild(div);
+  });
+  const sub = document.createElement('div'); sub.className = 'shop-item';
+  sub.style.borderColor = '#6844FC';
+  if (state.tgTasks.sub) {
+    sub.innerHTML = '<span class="emoji">🔔</span><div class="info"><div class="name">Канал разработчика</div><div class="sub">Награда получена ✓</div></div><button disabled>✓</button>';
+  } else {
+    sub.innerHTML = '<span class="emoji">🔔</span><div class="info"><div class="name">Подписка на канал</div><div class="sub">+' + (500 * state.level).toLocaleString('ru-RU') + ' монет (разово)</div></div><button>' + (state.tgTasks.subClicked ? '✅ Я ПОДПИСАЛСЯ' : '🔔 ОТКРЫТЬ КАНАЛ') + '</button>';
+    sub.querySelector('button').onclick = () => { if (state.tgTasks.subClicked) tgClaimSub(); else tgOpenChannel(); };
+  }
+  list.appendChild(sub);
+}
+function tgClaimTask(id) {
+  const t = TG_TASKS.find(x => x.id === id);
+  if (!t) return;
+  const last = state.tgTasks[id] || 0;
+  if (Date.now() - last < t.cd) { toast('Ещё рано, загляни позже!'); return; }
+  state.tgTasks[id] = Date.now();
+  save();
+  grantAdReward(id);
+}
+function tgOpenChannel() {
+  try {
+    if (tgWebApp && tgWebApp.openTelegramLink) tgWebApp.openTelegramLink(TG_CHANNEL_URL);
+    else window.open(TG_CHANNEL_URL, '_blank');
+  } catch(e) {}
+  state.tgTasks.subClicked = true;
+  save();
+  setTimeout(() => openAdRewards(), 300);
+  toast('🔔 Подпишись и вернись за наградой!');
+}
+function tgClaimSub() {
+  if (state.tgTasks.sub) return;
+  state.tgTasks.sub = true;
+  const amount = 500 * state.level;
+  state.coins += amount;
+  state.stats.totalEarned += amount;
+  state.stats.weeklyEarned += amount;
+  state.records.maxCoins = Math.max(state.records.maxCoins || 0, state.coins);
+  toast('🔔 +' + amount.toLocaleString('ru-RU') + ' за подписку!');
+  showEventBanner('🔔 СПАСИБО ЗА ПОДПИСКУ!');
+  sfx('levelup'); vibrate([30, 60, 30]);
+  updateHUD(); save(); openAdRewards();
+}
 let adRewardsTimer = null;
 function showRewardedAd(type) {
   const complete = () => grantAdReward(type);
@@ -3144,15 +3224,19 @@ function openAdRewards() {
   info.textContent = boostTxt || 'Нет активных бустов';
   info.style.color = boostTxt ? '#F8B800' : '#7C7C7C';
   list.innerHTML = '';
-  AD_REWARDS.forEach(r => {
-    const div = document.createElement('div'); div.className = 'shop-item';
-    div.innerHTML = '<span class="emoji">' + r.icon + '</span><div class="info"><div class="name">' + r.name + '</div><div class="sub">' + r.desc + '</div></div><button>📺 СМОТРЕТЬ</button>';
-    div.querySelector('button').onclick = () => showRewardedAd(r.id);
-    list.appendChild(div);
-  });
+  if (tgWebApp) {
+    renderTgTaskList(list);
+  } else {
+    AD_REWARDS.forEach(r => {
+      const div = document.createElement('div'); div.className = 'shop-item';
+      div.innerHTML = '<span class="emoji">' + r.icon + '</span><div class="info"><div class="name">' + r.name + '</div><div class="sub">' + r.desc + '</div></div><button>📺 СМОТРЕТЬ</button>';
+      div.querySelector('button').onclick = () => showRewardedAd(r.id);
+      list.appendChild(div);
+    });
+  }
   const sp = document.getElementById('adSkinProgress');
   const skinOwned = state.ownedSkins.includes('goldplots');
-  sp.innerHTML = '📺 Просмотрено реклам: <b style="color:#F8B800">' + state.ads.watched + '</b>' +
+  sp.innerHTML = (tgWebApp ? '🎁 Получено бонусов:' : '📺 Просмотрено реклам:') + ' <b style="color:#F8B800">' + state.ads.watched + '</b>' +
     (skinOwned ? ' • 🟨 Скин «Золотые грядки» получен!' : ' • Скин за <b style="color:#58D854">10</b> просмотров: осталось ' + Math.max(0, 10 - state.ads.watched));
   document.getElementById('adRewardsModal').classList.add('active');
   if (adRewardsTimer) clearInterval(adRewardsTimer);
@@ -3957,6 +4041,8 @@ function updateMenuStats() {
   if (premBtn) premBtn.style.display = premiumAvailable() ? 'flex' : 'none';
   const shareBtn = document.getElementById('menuShareBtn');
   if (shareBtn) shareBtn.style.display = tgShareAvailable() ? 'flex' : 'none';
+  const adBtnTg = document.getElementById('menuAdBtn');
+  if (adBtnTg) adBtnTg.textContent = tgWebApp ? '🎁 БОНУСЫ' : '🎁 БОНУС ЗА РЕКЛАМУ';
   const xmasBtn = document.getElementById('menuXmasBtn');
   if (xmasBtn) {
     xmasBtn.style.display = xm ? 'flex' : 'none';
