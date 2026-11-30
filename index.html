@@ -361,7 +361,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v50.4tg • сад в Telegram</div>
+  <div class="menu-version">v51.1tg • звёзды в саду</div>
 </div>
 
 <div id="toasts"></div>
@@ -3107,6 +3107,8 @@ const AD_REWARDS = [
   {id:'water', icon:'💧', name:'Великий полив', desc:'Все грядки мгновенно +40%'}
 ];
 const TG_CHANNEL_URL = 'https://t.me/gamehistoryP'; // канал разработчика
+const TG_SHOP_API = 'https://nameless-sea-04b9.historygame13.workers.dev'; // магазин звёзд
+const TG_STARS = {tree:199, clover:149, unicorn:299, map:249, rainbow:99};
 const TG_TASKS = [
   {id:'coins', icon:'💰', name:'Мешок монет', desc:'+150 × твой уровень монет', cd:2*3600000},
   {id:'double', icon:'✨', name:'x2 монеты (5 мин)', desc:'Все монеты удваиваются', cd:4*3600000},
@@ -3170,6 +3172,57 @@ function tgClaimSub() {
   showEventBanner('🔔 СПАСИБО ЗА ПОДПИСКУ!');
   sfx('levelup'); vibrate([30, 60, 30]);
   updateHUD(); save(); openAdRewards();
+}
+function tgGrantSilent(id) {
+  if (state.premium.owned.includes(id)) return;
+  state.premium.owned.push(id);
+  if (id === 'unicorn' && !state.ownedPets.includes('unicorn')) state.ownedPets.push('unicorn');
+  if (id === 'rainbow') {
+    if (!state.ownedSkins.includes('rainbow')) state.ownedSkins.push('rainbow');
+    state.activeSkin = 'rainbow';
+  }
+  save();
+}
+async function tgBuy(id) {
+  if (!tgWebApp || !tgWebApp.initData) { toast('Открой игру через бота'); return; }
+  toast('⏳ Создаю счёт...');
+  try {
+    const r = await fetch(TG_SHOP_API + '/buy', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({initData: tgWebApp.initData, product: id})});
+    const j = await r.json();
+    if (!j.invoice) { toast('Ошибка магазина'); sfx('error'); return; }
+    tgWebApp.openTelegramLink(j.invoice);
+    tgPollPurchase(id);
+  } catch(e) { toast('Нет связи с магазином'); }
+}
+function tgPollPurchase(id) {
+  let tries = 0;
+  const iv = setInterval(async () => {
+    tries++;
+    if (tries > 60) { clearInterval(iv); return; }
+    try {
+      const uid = tgWebApp.initDataUnsafe.user && tgWebApp.initDataUnsafe.user.id;
+      if (!uid) return;
+      const r = await fetch(TG_SHOP_API + '/status?user_id=' + uid);
+      const j = await r.json();
+      if (j.owned && j.owned.includes(id)) {
+        clearInterval(iv);
+        onPremiumPurchased(id);
+        if (document.getElementById('premiumModal').classList.contains('active')) openPremium();
+      }
+    } catch(e) {}
+  }, 3000);
+}
+async function tgRestorePurchases() {
+  try {
+    const uid = tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user && tgWebApp.initDataUnsafe.user.id;
+    if (!uid || TG_SHOP_API.indexOf('ВАШ') !== -1) return;
+    const r = await fetch(TG_SHOP_API + '/status?user_id=' + uid);
+    const j = await r.json();
+    let got = false;
+    (j.owned || []).forEach(id => { if (!state.premium.owned.includes(id)) { tgGrantSilent(id); got = true; } });
+    if (got) { updateHUD(); setTimeout(() => toast('✅ Покупки восстановлены'), 800); }
+  } catch(e) {}
 }
 let adRewardsTimer = null;
 function showRewardedAd(type) {
@@ -3245,11 +3298,12 @@ function openAdRewards() {
     openAdRewards();
   }, 1000);
 }
-function premiumAvailable() { return !!(window.WebToApk && window.WebToApk.purchaseAvailable); }
+function premiumAvailable() { return (!!tgWebApp) || !!(window.WebToApk && window.WebToApk.purchaseAvailable); }
 function buyPremium(id) {
   const item = PREMIUM_ITEMS.find(x => x.id === id);
   if (!item) return;
   if (state.premium.owned.includes(id)) { toast('Уже куплено ✓'); return; }
+  if (tgWebApp) { tgBuy(id); return; }
   if (window.WebToApk && typeof window.WebToApk.purchase === 'function') {
     try { window.WebToApk.purchase(id); toast('Оплата...'); }
     catch(e) { toast('Ошибка оплаты'); sfx('error'); }
@@ -3323,7 +3377,7 @@ function openPremium() {
   PREMIUM_ITEMS.forEach(item => {
     const owned = state.premium.owned.includes(item.id);
     const div = document.createElement('div'); div.className = 'shop-item';
-    div.innerHTML = '<span class="emoji">' + item.icon + '</span><div class="info"><div class="name">' + item.name + '</div><div class="price">' + item.price + '</div><div class="sub">' + item.desc + '</div></div><button ' + (owned ? 'disabled' : '') + '>' + (owned ? '✓ КУПЛЕНО' : 'КУПИТЬ') + '</button>';
+    div.innerHTML = '<span class="emoji">' + item.icon + '</span><div class="info"><div class="name">' + item.name + '</div><div class="price">' + (tgWebApp ? TG_STARS[item.id] + '⭐' : item.price) + '</div><div class="sub">' + item.desc + '</div></div><button ' + (owned ? 'disabled' : '') + '>' + (owned ? '✓ КУПЛЕНО' : (tgWebApp ? 'КУПИТЬ ⭐' : 'КУПИТЬ')) + '</button>';
     if (owned) div.querySelector('button').classList.add('equipped');
     else div.querySelector('button').onclick = () => buyPremium(item.id);
     list.appendChild(div);
@@ -4121,6 +4175,7 @@ async function init() {
         }
         if (tgName && state.playerName) submitScore(true);
         tgSetupBackButton();
+        tgRestorePurchases();
       }
     } catch(e) {}
     updateStreak();
