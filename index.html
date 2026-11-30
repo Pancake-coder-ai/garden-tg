@@ -361,7 +361,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.4tg • звёзды в саду</div>
+  <div class="menu-version">v51.6tg • звёзды в саду</div>
 </div>
 
 <div id="toasts"></div>
@@ -2650,7 +2650,7 @@ function tgShare() {
   try {
     if (window.TelegramGameProxy && typeof window.TelegramGameProxy.shareScore === 'function') { window.TelegramGameProxy.shareScore(); return; }
   } catch(e) {}
-  const url = 'https://t.me/SadovodSimulatorbot?game=Garden';
+  const url = 'https://t.me/SadovodSimulatorbot/app';
   const full = text + '\n' + url;
   let copied = false;
   try {
@@ -3218,6 +3218,7 @@ async function tgRestorePurchases(manual) {
     const uid = tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user && tgWebApp.initDataUnsafe.user.id;
     if (!uid) { if (manual) toast('Открой игру через бота'); return; }
     if (manual) toast('⏳ Проверяем покупки...');
+    try { fetch(TG_SHOP_API + '/launch?user_id=' + uid); } catch(e) {}
     const r = await fetch(TG_SHOP_API + '/status?user_id=' + uid);
     const j = await r.json();
     let got = false;
