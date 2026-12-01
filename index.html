@@ -371,7 +371,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.7tg • друзья в саду</div>
+  <div class="menu-version">v51.8tg • диагностика рефералок</div>
 </div>
 
 <div id="toasts"></div>
@@ -3272,6 +3272,8 @@ async function tgRestorePurchases(manual) {
     try {
       const sp = tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.start_param;
       const refPart = (sp && sp.indexOf('ref') === 0) ? '&ref=' + sp.slice(3) : '';
+      if (refPart) setTimeout(() => toast('🎯 Реферальная ссылка распознана!'), 1500);
+      else if (sp) setTimeout(() => toast('ℹ️ start_param: ' + sp), 1500);
       fetch(TG_SHOP_API + '/launch?user_id=' + uid + refPart);
     } catch(e) {}
     const r = await fetch(TG_SHOP_API + '/status?user_id=' + uid);
