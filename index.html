@@ -214,6 +214,21 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 .premium-chest button{position:relative;overflow:hidden}
 #offlineModal .modal-content{border-color:#F8B800;background:linear-gradient(180deg,#1c1600 0%,#000 80%)}
 #offlineModal h2{color:#F8B800;text-shadow:2px 2px 0 #000}
+
+.menu-hidden{display:none !important}
+.menu-play{animation:playPulse 2.4s ease-in-out infinite}
+@keyframes playPulse{0%,100%{box-shadow:inset 0 -4px 0 rgba(0,0,0,.4),3px 3px 0 #000,0 0 14px rgba(0,200,0,0.25)}50%{box-shadow:inset 0 -4px 0 rgba(0,0,0,.4),3px 3px 0 #000,0 0 32px rgba(0,255,80,0.55)}}
+.menu-premium{background:linear-gradient(90deg,#6844FC,#A800A8,#6844FC);background-size:200% 100%;animation:premiumFlow 4s linear infinite;position:relative;overflow:hidden}
+@keyframes premiumFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.menu-premium::after{content:'';position:absolute;top:0;left:-80%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.35),transparent);animation:btnShine 3s ease infinite}
+.menu-xmas{background:linear-gradient(180deg,#D82800,#8F1600);box-shadow:inset 0 -4px 0 rgba(0,0,0,.4),3px 3px 0 #000,0 0 18px rgba(216,40,0,0.4)}
+
+.menu-label{font-size:6px;color:#A4E4FC;opacity:0.85;text-align:center;letter-spacing:2px;margin:6px 0 1px;font-family:monospace}
+#menuPremiumBtn .lock-badge{top:3px;right:3px;box-shadow:1px 1px 0 #000;border-width:1px}
+.menu-btn.ad-btn{text-shadow:1px 1px 0 rgba(0,0,0,0.35);font-size:8px}
+.main-menu::before{content:'🌸';position:fixed;top:-6vh;left:12%;font-size:18px;opacity:0.65;animation:petalFall 12s linear infinite;pointer-events:none}
+.main-menu::after{content:'🌸';position:fixed;top:-6vh;left:78%;font-size:13px;opacity:0.45;animation:petalFall 16s linear infinite 5s;pointer-events:none}
+@keyframes petalFall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(118vh) rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -428,25 +443,28 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
     <div class="menu-sub">вырасти свой сад</div>
   </div>
   <div class="menu-buttons">
+    <div class="menu-label">— ИГРА —</div>
     <button class="menu-btn menu-play" id="menuPlayBtn">▶ ИГРАТЬ</button>
+    <button class="menu-btn menu-xmas" id="menuXmasBtn" style="display:none">🎄 НОВОГОДНИЙ КАЛЕНДАРЬ<span class="lock-badge" id="xmasBadge" style="background:#00A800;display:none">🎁</span></button>
+    <button class="menu-btn menu-premium" id="menuPremiumBtn" style="display:none">💎 ПРЕМИУМ<span class="lock-badge" style="background:#F8B800;color:#000;border-color:#000">NEW</span></button>
+    <div class="menu-label">— ДРУЗЬЯ И НАГРАДЫ —</div>
     <div class="menu-grid">
+      <button class="menu-btn menu-sm blue" id="menuShareBtn" style="display:none">🔥 ПОДЕЛИТЬСЯ</button>
+      <button class="menu-btn menu-sm teal" id="menuRefBtn" style="display:none">👥 ДРУЗЬЯ</button>
       <button class="menu-btn menu-sm orange" id="menuRulesBtn">📜 ПРАВИЛА</button>
-      <button class="menu-btn menu-sm teal locked" id="menuPondBtn">🎣 ПРУД<span class="lock-badge" id="pondLock">🔒 УР.5</span></button>
-      <button class="menu-btn menu-sm blue" id="menuAquaBtn">🐠 АКВАРИУМ</button>
-      <button class="menu-btn menu-sm purple" id="menuTopBtn">🏅 ТОП</button>
-      <button class="menu-btn menu-sm red" id="menuAchBtn">🏆 НАГРАДЫ</button>
-      <button class="menu-btn menu-sm green" id="menuShopBtn">🛒 МАГАЗИН</button>
-      <button class="menu-btn menu-sm red" id="menuXmasBtn" style="display:none">🎄 КАЛЕНДАРЬ<span class="lock-badge" id="xmasBadge" style="background:#00A800;display:none">🎁</span></button>
-      <button class="menu-btn menu-sm purple" id="menuPremiumBtn" style="width:100%">💎 ПРЕМИУМ</button>
-      <button class="menu-btn menu-sm blue" id="menuShareBtn" style="width:100%;display:none">🔥 ПОДЕЛИТЬСЯ С ДРУЗЬЯМИ</button>
-      <button class="menu-btn menu-sm teal" id="menuRefBtn" style="width:100%;display:none">👥 ДРУЗЬЯ — НАГРАДЫ</button>
+      <button class="menu-btn menu-sm green ad-btn" id="menuAdBtn">🎁 БОНУСЫ</button>
     </div>
-    <button class="menu-btn menu-sm orange ad-btn" id="menuAdBtn" style="width:100%">🎁 БОНУС ЗА РЕКЛАМУ</button>
+    <!-- дубли кнопок сада: оставлены в DOM для JS, скрыты визуально -->
+    <button class="menu-btn menu-sm menu-hidden" id="menuShopBtn">🛒 МАГАЗИН</button>
+    <button class="menu-btn menu-sm menu-hidden" id="menuAquaBtn">🐠 АКВАРИУМ</button>
+    <button class="menu-btn menu-sm menu-hidden" id="menuTopBtn">🏅 ТОП</button>
+    <button class="menu-btn menu-sm menu-hidden" id="menuAchBtn">🏆 НАГРАДЫ</button>
+    <button class="menu-btn menu-sm menu-hidden" id="menuPondBtn">🎣 ПРУД<span class="lock-badge" id="pondLock">🔒 УР.5</span></button>
   </div>
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.22tg • оффлайн-доход</div>
+  <div class="menu-version">v51.24tg • меню: финальная витрина</div>
 </div>
 
 <div id="toasts"></div>
@@ -4403,7 +4421,7 @@ function renderQuestTab(tab) {
 function openSkins() {
   const list = document.getElementById('skinList'); list.innerHTML = '';
   Object.values(SKINS).forEach(sk => {
-    if (sk.premium || sk.ref || sk.event && !state.ownedSkins.includes(sk.id) || (sk.ads && !state.ownedSkins.includes(sk.id))) return;
+    if ((sk.premium || sk.ads || sk.event) && !state.ownedSkins.includes(sk.id) || sk.ref) return;
     const owned = state.ownedSkins.includes(sk.id);
     const active = state.activeSkin === sk.id;
     const div = document.createElement('div'); div.className = 'shop-item';
@@ -4672,7 +4690,7 @@ function updateMenuStats() {
   const shareBtn = document.getElementById('menuShareBtn');
   if (shareBtn) shareBtn.style.display = tgShareAvailable() ? 'flex' : 'none';
   const adBtnTg = document.getElementById('menuAdBtn');
-  if (adBtnTg) adBtnTg.textContent = tgWebApp ? '🎁 БОНУСЫ' : '🎁 БОНУС ЗА РЕКЛАМУ';
+  if (adBtnTg) adBtnTg.textContent = '🎁 БОНУСЫ';
   const refBtn = document.getElementById('menuRefBtn');
   if (refBtn) refBtn.style.display = tgWebApp ? 'flex' : 'none';
   const xmasBtn = document.getElementById('menuXmasBtn');
