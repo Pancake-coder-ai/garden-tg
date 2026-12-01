@@ -185,6 +185,33 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 .premium-chest .sub{font-size:6px;opacity:0.9;line-height:1.5}
 .premium-chest button{padding:5px 8px;border:2px solid #000;background:#F8B800;color:#000;font-weight:bold;font-size:7px;cursor:pointer;min-width:52px;font-family:monospace}
 .premium-chest button:disabled{background:#3C3C3C;color:#7C7C7C}
+
+/* ===== ПРЕМИУМ-ВИТРИНА 2.0 ===== */
+#premiumModal .modal-content{background:linear-gradient(180deg,#1c1140 0%,#0e0a20 55%,#000 100%);border:3px solid #6844FC;box-shadow:0 0 32px rgba(104,68,252,0.4),inset 0 0 60px rgba(104,68,252,0.1);position:relative;overflow:hidden}
+#premiumModal .modal-content::before{content:'\2726  \2727    \2726   \2727  \2726    \2727 \2726   \2727';position:absolute;top:8px;left:0;right:0;text-align:center;color:rgba(248,216,0,0.55);font-size:10px;letter-spacing:16px;animation:twinkle 2.4s ease-in-out infinite;pointer-events:none;white-space:nowrap;z-index:0}
+#premiumModal .modal-content>*{position:relative;z-index:1}
+@keyframes twinkle{0%,100%{opacity:0.2}50%{opacity:0.85}}
+#premiumModal h2{background:linear-gradient(90deg,#F8D800,#FCFCFC,#F8D800);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shineText 3s linear infinite}
+@keyframes shineText{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+#premiumModal .shop-section{background:linear-gradient(90deg,#F8D800,#F878F8,#3CBCFC,#F8D800);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:10px;animation:shineText 6s linear infinite}
+#premiumModal .shop-section .shop-section-sub{-webkit-text-fill-color:#A4E4FC}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(0.97)}to{opacity:1;transform:none}}
+#premiumModal .shop-item,#premiumModal .premium-chest{position:relative;animation:cardIn 0.4s cubic-bezier(.2,.8,.3,1) both;transition:transform 0.12s}
+#premiumModal .shop-item:active,#premiumModal .premium-chest:active{transform:scale(0.97)}
+#premiumModal .shop-item .name{font-size:9px}
+.item-badge{position:absolute;top:-7px;left:-4px;background:#F8D800;color:#000;font-size:6px;font-weight:bold;padding:2px 6px;border:1px solid #000;letter-spacing:0.5px;box-shadow:2px 2px 0 rgba(0,0,0,0.8);z-index:2;transform:rotate(-4deg);font-family:monospace}
+.shop-item.epic{border-color:#6844FC;background:linear-gradient(180deg,#170f38 0%,#000 75%)}
+.shop-item.legendary{border:2px solid transparent;background:linear-gradient(#140b30,#000) padding-box,linear-gradient(90deg,#F83800,#F8B800,#00A800,#3CBCFC,#6844FC,#F878F8,#F83800) border-box;background-size:100% 100%,400% 100%;animation:cardIn 0.4s cubic-bezier(.2,.8,.3,1) both,rainbowMove 5s linear infinite}
+@keyframes rainbowMove{0%{background-position:0 0,0% 50%}100%{background-position:0 0,400% 50%}}
+.shop-item .buy-col button{background:linear-gradient(180deg,#00C800,#007800);position:relative;overflow:hidden;box-shadow:inset 0 -2px 0 rgba(0,0,0,0.4)}
+.shop-item .buy-col button::after{content:'';position:absolute;top:0;left:-90%;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);animation:btnShine 3s ease infinite}
+@keyframes btnShine{0%{left:-90%}55%{left:140%}100%{left:140%}}
+.shop-item .buy-col button:disabled{background:#3C3C3C}
+.shop-item .buy-col button:disabled::after{display:none}
+.price-pill{font-size:8px;box-shadow:0 0 10px rgba(104,68,252,0.35)}
+.price-pill.gold{box-shadow:0 0 10px rgba(248,184,0,0.4)}
+.premium-chest{border:2px solid #F8B800;box-shadow:0 0 14px rgba(248,184,0,0.25)}
+.premium-chest button{position:relative;overflow:hidden}
 </style>
 </head>
 <body>
@@ -410,7 +437,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.19tg • премиум: эксклюзивные драконы</div>
+  <div class="menu-version">v51.20tg • премиум: витрина 2.0</div>
 </div>
 
 <div id="toasts"></div>
@@ -700,11 +727,11 @@ const PREMIUM_ITEMS = [
   {id:'map', icon:'🗺️', name:'Карта сокровищ', price:'249 ₽', desc:'Сундук каждый день: 150–3000 монет, 10% — золотое семя'},
   {id:'rainbow', icon:'🌈', name:'Радужный скин', price:'99 ₽', desc:'Эксклюзивный скин, только для премиум-игроков'}
 ,
-  {id:'coins_s', icon:'🪙', name:'Мешочек монет', price:15, desc:'+10 000 монет мгновенно', consumable:true},
+  {id:'coins_s', icon:'🪙', name:'Мешочек монет', price:15, desc:'+10 000 монет мгновенно', consumable:true, badge:'ХИТ'},
   {id:'rain', icon:'🌧️', name:'Волшебный дождь', price:25, desc:'Всё посаженное сразу поспевает', consumable:true},
-  {id:'pet_gold', icon:'🐉', name:'Золотой дракон', price:35, desc:'Эксклюзивный питомец: собирает 2 и поливает 2!', pet:'golddragon'},
+  {id:'pet_gold', icon:'🐉', name:'Золотой дракон', price:35, desc:'Эксклюзивный питомец: собирает 2 и поливает 2!', pet:'golddragon', badge:'ВЫГОДА'},
   {id:'stars2', icon:'⭐', name:'+2 престиж-звезды', price:39, desc:'Редкая валюта для Звёздного магазина', consumable:true},
-  {id:'pet_rainbow', icon:'🌈', name:'Радужный дракон', price:99, desc:'Самый сильный питомец игры: собирает 3 и поливает 3!', pet:'rainbowdragon'}];
+  {id:'pet_rainbow', icon:'🌈', name:'Радужный дракон', price:99, desc:'Самый сильный питомец игры: собирает 3 и поливает 3!', pet:'rainbowdragon', badge:'ТОП'}];
 const SEASONAL_EVENTS = [
   {id:'gp',name:'Зол.тыква',icon:'🎃✨',plant:'pumpkin',mult:5},
   {id:'rc',name:'Радуж.кристалл',icon:'💎🌈',plant:'crystal',mult:5},
@@ -3766,11 +3793,13 @@ function openRef() {
 }
 function openPremium() {
   const list = document.getElementById('premiumList'); list.innerHTML = '';
+  let cardIdx = 0;
   const chestOwned = state.premium.owned.includes('map');
   if (chestOwned) {
     const today = new Date().toISOString().slice(0, 10);
     const got = state.premium.lastChest === today;
     const cd = document.createElement('div'); cd.className = 'premium-chest' + (got ? ' opened' : '');
+    cd.style.animationDelay = '0.02s';
     cd.innerHTML = `<span class="emoji">🧰</span><div class="info"><div class="name">Ежедневный сундук</div><div class="sub">${got ? 'Уже открыт — загляни завтра!' : 'Монеты каждый день + шанс на золотое семя!'}</div></div><button ${got ? 'disabled' : ''}>${got ? '✓' : 'ОТКРЫТЬ'}</button>`;
     cd.querySelector('button').onclick = openPremiumChest;
     list.appendChild(cd);
@@ -3784,7 +3813,8 @@ function openPremium() {
     const can = !owned && premiumAvailable();
     const stars = TG_STARS[item.id];
     const div = document.createElement('div'); div.className = 'shop-item premium-card' + (owned ? ' owned' : '');
-    div.innerHTML = `<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name} ${owned ? '<span class="owned-pill">✓ КУПЛЕНО</span>' : ''}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${can ? '' : 'disabled'}>${owned ? '✓' : 'КУПИТЬ'}</button></div>`;
+    div.style.animationDelay = (cardIdx++ * 0.05) + 's';
+    div.innerHTML = `${item.badge ? `<span class="item-badge">${item.badge}</span>` : ''}<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name} ${owned ? '<span class="owned-pill">✓ КУПЛЕНО</span>' : ''}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${can ? '' : 'disabled'}>${owned ? '✓' : 'КУПИТЬ'}</button></div>`;
     div.querySelector('button').onclick = () => buyPremium(item.id);
     list.appendChild(div);
   });
@@ -3795,7 +3825,8 @@ function openPremium() {
   PREMIUM_ITEMS.filter(x => x.consumable).forEach(item => {
     const stars = TG_STARS[item.id];
     const div = document.createElement('div'); div.className = 'shop-item consumable';
-    div.innerHTML = `<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill gold">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${premiumAvailable() ? '' : 'disabled'}>КУПИТЬ</button></div>`;
+    div.style.animationDelay = (cardIdx++ * 0.05) + 's';
+    div.innerHTML = `${item.badge ? `<span class="item-badge">${item.badge}</span>` : ''}<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill gold">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${premiumAvailable() ? '' : 'disabled'}>КУПИТЬ</button></div>`;
     div.querySelector('button').onclick = () => buyPremium(item.id);
     list.appendChild(div);
   });
@@ -3806,8 +3837,9 @@ function openPremium() {
   PREMIUM_ITEMS.filter(x => x.pet).forEach(item => {
     const owned = state.ownedPets.includes(item.pet);
     const stars = TG_STARS[item.id];
-    const div = document.createElement('div'); div.className = 'shop-item premium-card' + (owned ? ' owned' : '');
-    div.innerHTML = `<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name} ${owned ? '<span class="owned-pill">✓ В КОЛЛЕКЦИИ</span>' : ''}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${(!owned && premiumAvailable()) ? '' : 'disabled'}>${owned ? '✓' : 'КУПИТЬ'}</button></div>`;
+    const div = document.createElement('div'); div.className = 'shop-item ' + (item.id === 'pet_rainbow' ? 'legendary' : 'epic') + (owned ? ' owned' : '');
+    div.style.animationDelay = (cardIdx++ * 0.05) + 's';
+    div.innerHTML = `${item.badge ? `<span class="item-badge">${item.badge}</span>` : ''}<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name} ${owned ? '<span class="owned-pill">✓ В КОЛЛЕКЦИИ</span>' : ''}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill gold">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${(!owned && premiumAvailable()) ? '' : 'disabled'}>${owned ? '✓' : 'КУПИТЬ'}</button></div>`;
     div.querySelector('button').onclick = () => buyPremium(item.id);
     list.appendChild(div);
   });
