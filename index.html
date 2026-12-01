@@ -158,6 +158,33 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 @keyframes garlandBlink{from{opacity:0.7}to{opacity:1}}
 #fabMenuBtn{position:absolute;bottom:8px;left:8px;width:40px;height:40px;background:#000;border:3px solid #FCFCFC;color:#FCFCFC;font-size:18px;z-index:6;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:3px 3px 0 #000;font-family:monospace;line-height:1}
 #fabMenuBtn:active{background:#F8B800;color:#000}
+
+.shop-section{font-size:9px;font-weight:bold;color:#F8B800;text-align:center;margin:12px 0 6px;padding-top:8px;border-top:2px dashed #7C7C7C;letter-spacing:1px;font-family:monospace}
+.shop-section-sub{font-size:6px;color:#A4E4FC;font-weight:normal;letter-spacing:0}
+.lvl-pill{font-size:6px;background:#3C3C3C;border:1px solid #7C7C7C;padding:1px 4px;color:#FCFCFC}
+.stars-balance{text-align:center;font-size:14px;margin-bottom:10px;background:#000;border:2px solid #F8B800;padding:7px 4px;color:#F8B800;text-shadow:0 0 8px rgba(248,184,0,0.6);font-family:monospace}
+.stars-balance-sub{display:block;font-size:6px;color:#A4E4FC;text-shadow:none;margin-top:2px;letter-spacing:1px}
+.shop-item.consumable{border-color:#F8B800;background:linear-gradient(180deg,#1c1600 0%,#000 70%)}
+.shop-item.consumable .name{color:#F8B800}
+.shop-item.consumable button{background:#A800A8}
+
+.premium-tag{text-align:center;font-size:6px;opacity:0.9;margin-bottom:8px;line-height:1.7;color:#A4E4FC;letter-spacing:0.5px;font-family:monospace}
+.shop-item.premium-card{border-color:#6844FC;background:linear-gradient(180deg,#120b2e 0%,#000 75%)}
+.shop-item.premium-card .name{color:#BCB0FC}
+.shop-item.premium-card.owned{border-color:#00A800;background:#001a00}
+.owned-pill{font-size:6px;background:#00A800;color:#FCFCFC;padding:1px 5px;letter-spacing:0.5px}
+.buy-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.price-pill{font-size:7px;font-weight:bold;background:#000;border:2px solid #6844FC;color:#BCB0FC;padding:3px 7px;font-family:monospace;white-space:nowrap}
+.price-pill.gold{border-color:#F8B800;color:#F8B800;text-shadow:0 0 6px rgba(248,184,0,0.5)}
+.shop-item .buy-col button{min-width:56px}
+.premium-chest{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#3a2a00,#000);border:2px solid #F8B800;padding:8px;margin-bottom:8px}
+.premium-chest.opened{opacity:0.65;border-color:#7C7C7C}
+.premium-chest .emoji{font-size:22px}
+.premium-chest .info{flex:1;min-width:0}
+.premium-chest .name{font-size:8px;font-weight:bold;color:#F8B800;margin-bottom:3px}
+.premium-chest .sub{font-size:6px;opacity:0.9;line-height:1.5}
+.premium-chest button{padding:5px 8px;border:2px solid #000;background:#F8B800;color:#000;font-weight:bold;font-size:7px;cursor:pointer;min-width:52px;font-family:monospace}
+.premium-chest button:disabled{background:#3C3C3C;color:#7C7C7C}
 </style>
 </head>
 <body>
@@ -258,7 +285,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="lb-refresh" id="lbRefreshBtn">🔄 ОБНОВИТЬ</button>
   <div id="lbList"></div><button class="close-btn" onclick="closeModal('lbModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="achModal"><div class="modal-content"><h2>🏆 ДОСТИЖЕНИЯ</h2><div id="achList"></div><button class="close-btn" onclick="closeModal('achModal')">ЗАКРЫТЬ</button></div></div>
-<div class="modal" id="prestigeShopModal"><div class="modal-content"><h2>🛍️ ЗВЁЗДЫ</h2><div style="text-align:center;margin-bottom:10px;font-size:8px">У ТЕБЯ: <b style="color:#F8B800" id="pStarsView">0</b> ⭐</div><div id="prestigeShopList"></div><button class="close-btn" onclick="closeModal('prestigeShopModal')">ЗАКРЫТЬ</button></div></div>
+<div class="modal" id="prestigeShopModal"><div class="modal-content"><h2>🛍️ ЗВЁЗДНЫЙ МАГАЗИН</h2><div class="stars-balance">⭐ <b id="pStarsView">0</b><span class="stars-balance-sub">престиж-звёзды</span></div><div id="prestigeShopList"></div><button class="close-btn" onclick="closeModal('prestigeShopModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="prestigeModal"><div class="modal-content"><h2>♻️ ПРЕСТИЖ</h2><div id="prestigeInfo" style="text-align:center;margin-bottom:12px;line-height:1.7;font-size:7px"></div><button class="close-btn" id="doPrestigeBtn">СБРОСИТЬ</button><button class="close-btn" onclick="closeModal('prestigeModal')">ОТМЕНА</button></div></div>
 <div class="modal" id="npcModal"><div class="modal-content"><h2>🧙 ТОРГОВЕЦ</h2><div id="npcOffer"></div><button class="close-btn" onclick="closeModal('npcModal')">УЙТИ</button></div></div>
 <div class="modal" id="fishingModal"><div class="modal-content"><h2>🎣 РЫБАЛКА</h2>
@@ -316,8 +343,8 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="close-btn" onclick="closeModal('refModal')">ЗАКРЫТЬ</button>
 </div></div>
 
-<div class="modal" id="premiumModal"><div class="modal-content"><h2>💎 ПРЕМИУМ</h2>
-  <div style="text-align:center;font-size:6px;opacity:0.85;margin-bottom:8px;line-height:1.7">ПОКУПКИ ОДНОРАЗОВЫЕ — ОСТАЮТСЯ НАВСЕГДА<br>НА ВСЕХ УСТРОЙСТВАХ</div>
+<div class="modal" id="premiumModal"><div class="modal-content"><h2>💎 ПРЕМИУМ-МАГАЗИН</h2>
+  <div class="premium-tag">Покупки за Telegram Stars — дёшево и мгновенно</div>
   <div id="premiumList"></div>
   <button class="close-btn" id="premiumRestoreBtn" style="background:#0078F8">♻️ ВОССТАНОВИТЬ ПОКУПКИ</button>
   <button class="close-btn" onclick="closeModal('premiumModal')">ЗАКРЫТЬ</button>
@@ -383,7 +410,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.16tg • календарь: полный набор</div>
+  <div class="menu-version">v51.19tg • премиум: эксклюзивные драконы</div>
 </div>
 
 <div id="toasts"></div>
@@ -544,7 +571,9 @@ const PETS = {
   fox:{id:'fox',name:'Лиса',icon:'🦊',price:3000000,desc:'Собирает и поливает',ability:'harvestwater',interval:12},
   unicorn:{id:'unicorn',name:'Единорог',icon:'🦄',price:0,desc:'Собирает 2, поливает 2',ability:'all2',interval:12,premium:true},
   alien:{id:'alien',name:'Инопланетянин',icon:'👾',price:50000000,desc:'Всё, но мощнее',ability:'all3',interval:15,prestigeReq:3},
-  dragon:{id:'dragon',name:'Дракон',icon:'🐲',price:2000000,desc:'Всё вместе',ability:'all',interval:10}
+  dragon:{id:'dragon',name:'Дракон',icon:'🐲',price:2000000,desc:'Всё вместе',ability:'all',interval:10},
+  golddragon:{id:'golddragon',name:'Золотой дракон',icon:'🐉',price:0,premium:true,desc:'Собирает 2 и поливает 2. Эксклюзив премиума!',ability:'all2',interval:10},
+  rainbowdragon:{id:'rainbowdragon',name:'Радужный дракон',icon:'🌈',price:0,premium:true,desc:'Собирает 3 и поливает 3! Эксклюзив премиума!',ability:'all3',interval:8}
 };
 const SEASONS = [
   {id:'spring',name:'Весна',icon:'🌸',boost:['carrot','rose','sakura']},
@@ -646,6 +675,14 @@ const PRESTIGE_SHOP = {
   luck:{id:'luck',name:'Абс.удача',icon:'🍀',cost:2,desc:'+5% золотое',max:3},
   slots:{id:'slots',name:'Райский сад',icon:'🪴',cost:3,desc:'+3 грядки',max:3}
 };
+
+// Расходники за престиж-звёзды (новое: обновлённый магазин)
+const STAR_GOODS = [
+  {id:'coins_s', icon:'🪙', name:'Мешочек монет',  cost:1, desc:'+5 000 монет сразу', apply(){ state.coins += 5000; }},
+  {id:'rain',    icon:'🌧️', name:'Волшебный дождь', cost:2, desc:'Всё посаженное мгновенно поспевает', apply(){ let n=0; for (let i=0;i<state.plots.length;i++){ const pl=state.plots[i]; if(pl&&pl.seed&&pl.progress<100){ pl.progress=100; n++; } } return n; }},
+  {id:'coins_m', icon:'💰', name:'Большой мешок',  cost:3, desc:'+25 000 монет сразу', apply(){ state.coins += 25000; }},
+  {id:'chest',   icon:'🧰', name:'Сундук сокровищ', cost:8, desc:'+100 000 монет сразу', apply(){ state.coins += 100000; }}
+];
 const HOUSE_LEVELS = [
   {level:0,cost:0,rate:0,name:'Нет домика',icon:'🏚️'},
   {level:1,cost:5000,rate:10,name:'Сарай',icon:'🏠'},
@@ -662,7 +699,12 @@ const PREMIUM_ITEMS = [
   {id:'unicorn', icon:'🦄', name:'Питомец Единорог', price:'299 ₽', desc:'Собирает 2 грядки и поливает 2 каждые 12 сек'},
   {id:'map', icon:'🗺️', name:'Карта сокровищ', price:'249 ₽', desc:'Сундук каждый день: 150–3000 монет, 10% — золотое семя'},
   {id:'rainbow', icon:'🌈', name:'Радужный скин', price:'99 ₽', desc:'Эксклюзивный скин, только для премиум-игроков'}
-];
+,
+  {id:'coins_s', icon:'🪙', name:'Мешочек монет', price:15, desc:'+10 000 монет мгновенно', consumable:true},
+  {id:'rain', icon:'🌧️', name:'Волшебный дождь', price:25, desc:'Всё посаженное сразу поспевает', consumable:true},
+  {id:'pet_gold', icon:'🐉', name:'Золотой дракон', price:35, desc:'Эксклюзивный питомец: собирает 2 и поливает 2!', pet:'golddragon'},
+  {id:'stars2', icon:'⭐', name:'+2 престиж-звезды', price:39, desc:'Редкая валюта для Звёздного магазина', consumable:true},
+  {id:'pet_rainbow', icon:'🌈', name:'Радужный дракон', price:99, desc:'Самый сильный питомец игры: собирает 3 и поливает 3!', pet:'rainbowdragon'}];
 const SEASONAL_EVENTS = [
   {id:'gp',name:'Зол.тыква',icon:'🎃✨',plant:'pumpkin',mult:5},
   {id:'rc',name:'Радуж.кристалл',icon:'💎🌈',plant:'crystal',mult:5},
@@ -1144,7 +1186,7 @@ function updatePetSprites(dt) {
     const sp = petSprites[pid];
     sp.phase += dt * 6;
     sp.timer -= dt;
-    const flyer = pid === 'bee' || pid === 'dragon' || pid === 'parrot';
+    const flyer = pid === 'bee' || pid === 'dragon' || pid === 'parrot' || pid === 'golddragon' || pid === 'rainbowdragon';
     if (sp.state === 'walk') {
       let dx = sp.tx - sp.x, dy = sp.ty - sp.y;
       let dist = Math.hypot(dx, dy);
@@ -1158,7 +1200,7 @@ function updatePetSprites(dt) {
         }
       }
       if (sp.state === 'walk' && dist > 0.5) {
-        const speed = flyer ? (pid === 'dragon' ? 10 : 16) : 9;
+        const speed = flyer ? ((pid === 'dragon' || pid === 'golddragon' || pid === 'rainbowdragon') ? 10 : 16) : 9;
         sp.x += dx / dist * speed * dt;
         sp.y += dy / dist * speed * dt;
         sp.dir = dx >= 0 ? 1 : -1;
@@ -1286,13 +1328,52 @@ function drawPetArt(c, pid, x, y, dir, phase) {
     c.beginPath(); c.moveTo(6, hy); c.quadraticCurveTo(8, -1 + hy, 9, 1 + hy); c.stroke();
     c.fillStyle = '#F8B800';
     c.fillRect(1, 2 + hy, 1, 2); c.fillRect(4, 2 + hy, 1, 2);
+  } else if (pid === 'golddragon') {
+    const segs = 9;
+    for (let i = segs; i >= 1; i--) {
+      const sx = -i * 2.4;
+      const sy = Math.sin(phase * 0.9 - i * 0.9) * 2.2;
+      c.fillStyle = i % 2 === 0 ? '#F8D800' : '#FCFCFC';
+      c.beginPath(); c.arc(sx, sy, Math.max(1, 2.6 - i * 0.15), 0, Math.PI * 2); c.fill();
+    }
+    const hy = Math.sin(phase * 0.9) * 2.2;
+    c.fillStyle = '#F8D800';
+    c.fillRect(0, -3 + hy, 6, 5);
+    c.fillStyle = '#FCFCFC';
+    c.fillRect(4, -1 + hy, 3, 2);
+    c.fillRect(1, -5 + hy, 1, 2); c.fillRect(3, -5 + hy, 1, 2);
+    c.fillStyle = '#F83800'; c.fillRect(4, -2 + hy, 1, 1);
+    c.strokeStyle = '#FCFCFC'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(6, hy); c.quadraticCurveTo(8, -1 + hy, 9, 1 + hy); c.stroke();
+    c.fillStyle = '#F8D800';
+    c.fillRect(1, 2 + hy, 1, 2); c.fillRect(4, 2 + hy, 1, 2);
+  } else if (pid === 'rainbowdragon') {
+    const hue = (Date.now() / 12) % 360;
+    const segs = 9;
+    for (let i = segs; i >= 1; i--) {
+      const sx = -i * 2.4;
+      const sy = Math.sin(phase * 0.9 - i * 0.9) * 2.2;
+      c.fillStyle = 'hsl(' + ((hue + i * 28) % 360) + ', 90%, 55%)';
+      c.beginPath(); c.arc(sx, sy, Math.max(1, 2.6 - i * 0.15), 0, Math.PI * 2); c.fill();
+    }
+    const hy = Math.sin(phase * 0.9) * 2.2;
+    c.fillStyle = 'hsl(' + (hue % 360) + ', 90%, 55%)';
+    c.fillRect(0, -3 + hy, 6, 5);
+    c.fillStyle = '#FCFCFC';
+    c.fillRect(4, -1 + hy, 3, 2);
+    c.fillRect(1, -5 + hy, 1, 2); c.fillRect(3, -5 + hy, 1, 2);
+    c.fillStyle = '#000'; c.fillRect(4, -2 + hy, 1, 1);
+    c.strokeStyle = '#FCFCFC'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(6, hy); c.quadraticCurveTo(8, -1 + hy, 9, 1 + hy); c.stroke();
+    c.fillStyle = 'hsl(' + ((hue + 40) % 360) + ', 90%, 55%)';
+    c.fillRect(1, 2 + hy, 1, 2); c.fillRect(4, 2 + hy, 1, 2);
   }
   c.restore();
 }
 function drawPetSprites() {
   Object.keys(petSprites).forEach(pid => {
     const sp = petSprites[pid];
-    const flyer = pid === 'bee' || pid === 'dragon' || pid === 'parrot';
+    const flyer = pid === 'bee' || pid === 'dragon' || pid === 'parrot' || pid === 'golddragon' || pid === 'rainbowdragon';
     if (!flyer) {
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.fillRect(Math.round(sp.x) - 4, Math.round(sp.y) + 2, 8, 1);
@@ -1300,7 +1381,7 @@ function drawPetSprites() {
     drawPetArt(ctx, pid, sp.x, sp.y, sp.dir, sp.phase);
   });
 }
-let petTick = {dog:0,cat:0,parrot:0,bee:0,fox:0,alien:0,unicorn:0,dragon:0};
+let petTick = {dog:0,cat:0,parrot:0,bee:0,fox:0,alien:0,unicorn:0,dragon:0,golddragon:0,rainbowdragon:0};
 function processPet(petId, dt) {
   const pet = PETS[petId];
   if (!pet || pet.id === 'none') return;
@@ -3267,7 +3348,7 @@ const AD_REWARDS = [
 ];
 const TG_CHANNEL_URL = 'https://t.me/gamehistoryP'; // канал разработчика
 const TG_SHOP_API = 'https://nameless-sea-04b9.historygame13.workers.dev'; // магазин звёзд
-const TG_STARS = {tree:199, clover:149, unicorn:299, map:249, rainbow:99};
+const TG_STARS = {tree:199, clover:149, unicorn:299, map:249, rainbow:99, coins_s:10, rain:19, stars2:29, pet_gold:25, pet_rainbow:75};
 const REF_TIERS = [
   {t:1, coins:500, label:'500 монет'},
   {t:3, coins:2500, label:'2 500 монет'},
@@ -3508,7 +3589,9 @@ function premiumAvailable() { return (!!tgWebApp) || !!(window.WebToApk && windo
 function buyPremium(id) {
   const item = PREMIUM_ITEMS.find(x => x.id === id);
   if (!item) return;
-  if (state.premium.owned.includes(id)) { toast('Уже куплено ✓'); return; }
+  const _it = PREMIUM_ITEMS.find(x => x.id === id);
+  if (_it && !_it.consumable && state.premium.owned.includes(id)) { toast('Уже куплено ✓'); return; }
+  if (_it && _it.pet && state.ownedPets.includes(_it.pet)) { toast('Уже в коллекции ✓'); return; }
   if (tgWebApp) { tgBuy(id); return; }
   if (window.WebToApk && typeof window.WebToApk.purchase === 'function') {
     try { window.WebToApk.purchase(id); toast('Оплата...'); }
@@ -3525,6 +3608,32 @@ function buyPremium(id) {
   }
 }
 function onPremiumPurchased(id) {
+  const _pit = PREMIUM_ITEMS.find(x => x.id === id);
+  if (_pit && _pit.pet) {
+    if (!state.ownedPets.includes(_pit.pet)) {
+      state.ownedPets.push(_pit.pet);
+      state.activePet = _pit.pet;
+      toast('🐉 ' + (PETS[_pit.pet] ? PETS[_pit.pet].name : 'Дракон') + ' — твой новый питомец!');
+      sfx('levelup'); vibrate([30, 60, 30, 60, 30]);
+      checkAchievements(); updateHUD(); save();
+    }
+    if (document.getElementById('premiumModal').classList.contains('active')) openPremium();
+    return;
+  }
+  const _citem = PREMIUM_ITEMS.find(x => x.id === id);
+  if (_citem && _citem.consumable) {
+    let msg = _citem.name + '!';
+    if (id === 'coins_s') { state.coins += 10000; state.stats.totalEarned += 10000; state.stats.weeklyEarned += 10000; msg = '+10 000 монет!'; }
+    else if (id === 'coins_m') { state.coins += 25000; state.stats.totalEarned += 25000; state.stats.weeklyEarned += 25000; msg = '+25 000 монет!'; }
+    else if (id === 'chest_big') { state.coins += 100000; state.stats.totalEarned += 100000; state.stats.weeklyEarned += 100000; msg = '+100 000 монет!'; }
+    else if (id === 'stars2') { state.prestigeStars += 2; msg = '+2 престиж-звезды!'; }
+    else if (id === 'rain') { let n = 0; for (let i = 0; i < state.plots.length; i++) { const pl = state.plots[i]; if (pl && pl.seed && pl.progress < 100) { pl.progress = 100; n++; } } msg = n > 0 ? ('🌧️ Поспело грядок: ' + n) : '🌧️ Грядки пусты'; }
+    toast('✅ ' + msg);
+    sfx('levelup'); vibrate([30, 60, 30, 60, 30]);
+    checkAchievements(); updateHUD(); save();
+    if (document.getElementById('premiumModal').classList.contains('active')) openPremium();
+    return;
+  }
   if (state.premium.owned.includes(id)) return;
   state.premium.owned.push(id);
   if (id === 'unicorn' && !state.ownedPets.includes('unicorn')) state.ownedPets.push('unicorn');
@@ -3656,23 +3765,50 @@ function openRef() {
   document.getElementById('refModal').classList.add('active');
 }
 function openPremium() {
-  const list = document.getElementById('premiumList');
-  if (!list) return;
-  list.innerHTML = '';
-  if (state.premium.owned.includes('map')) {
-    const today = Math.floor(Date.now() / 86400000);
-    const can = state.premium.lastChest !== today;
-    const chest = document.createElement('div'); chest.className = 'shop-item';
-    chest.innerHTML = '<span class="emoji">🗺️</span><div class="info"><div class="name">Сундук сокровищ</div><div class="sub">' + (can ? 'Готов к открытию!' : 'Уже открыт — завтра новый') + '</div></div><button ' + (can ? '' : 'disabled') + '>ОТКРЫТЬ</button>';
-    chest.querySelector('button').onclick = claimTreasureChest;
-    list.appendChild(chest);
+  const list = document.getElementById('premiumList'); list.innerHTML = '';
+  const chestOwned = state.premium.owned.includes('map');
+  if (chestOwned) {
+    const today = new Date().toISOString().slice(0, 10);
+    const got = state.premium.lastChest === today;
+    const cd = document.createElement('div'); cd.className = 'premium-chest' + (got ? ' opened' : '');
+    cd.innerHTML = `<span class="emoji">🧰</span><div class="info"><div class="name">Ежедневный сундук</div><div class="sub">${got ? 'Уже открыт — загляни завтра!' : 'Монеты каждый день + шанс на золотое семя!'}</div></div><button ${got ? 'disabled' : ''}>${got ? '✓' : 'ОТКРЫТЬ'}</button>`;
+    cd.querySelector('button').onclick = openPremiumChest;
+    list.appendChild(cd);
   }
-  PREMIUM_ITEMS.forEach(item => {
+  // ===== НАВСЕГДА =====
+  const sec1 = document.createElement('div'); sec1.className = 'shop-section';
+  sec1.innerHTML = '💎 НАВСЕГДА <span class="shop-section-sub">остаётся на всех устройствах</span>';
+  list.appendChild(sec1);
+  PREMIUM_ITEMS.filter(x => !x.consumable && !x.pet).forEach(item => {
     const owned = state.premium.owned.includes(item.id);
-    const div = document.createElement('div'); div.className = 'shop-item';
-    div.innerHTML = '<span class="emoji">' + item.icon + '</span><div class="info"><div class="name">' + item.name + '</div><div class="price">' + (tgWebApp ? TG_STARS[item.id] + '⭐' : item.price) + '</div><div class="sub">' + item.desc + '</div></div><button ' + (owned ? 'disabled' : '') + '>' + (owned ? '✓ КУПЛЕНО' : (tgWebApp ? 'КУПИТЬ ⭐' : 'КУПИТЬ')) + '</button>';
-    if (owned) div.querySelector('button').classList.add('equipped');
-    else div.querySelector('button').onclick = () => buyPremium(item.id);
+    const can = !owned && premiumAvailable();
+    const stars = TG_STARS[item.id];
+    const div = document.createElement('div'); div.className = 'shop-item premium-card' + (owned ? ' owned' : '');
+    div.innerHTML = `<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name} ${owned ? '<span class="owned-pill">✓ КУПЛЕНО</span>' : ''}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${can ? '' : 'disabled'}>${owned ? '✓' : 'КУПИТЬ'}</button></div>`;
+    div.querySelector('button').onclick = () => buyPremium(item.id);
+    list.appendChild(div);
+  });
+  // ===== РАСХОДНИКИ =====
+  const sec2 = document.createElement('div'); sec2.className = 'shop-section';
+  sec2.innerHTML = '⚡ РАСХОДНИКИ <span class="shop-section-sub">эффект мгновенно · можно покупать снова</span>';
+  list.appendChild(sec2);
+  PREMIUM_ITEMS.filter(x => x.consumable).forEach(item => {
+    const stars = TG_STARS[item.id];
+    const div = document.createElement('div'); div.className = 'shop-item consumable';
+    div.innerHTML = `<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill gold">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${premiumAvailable() ? '' : 'disabled'}>КУПИТЬ</button></div>`;
+    div.querySelector('button').onclick = () => buyPremium(item.id);
+    list.appendChild(div);
+  });
+  // ===== ЭКСКЛЮЗИВ =====
+  const sec3 = document.createElement('div'); sec3.className = 'shop-section';
+  sec3.innerHTML = '🐉 ЭКСКЛЮЗИВ <span class="shop-section-sub">получить можно только здесь</span>';
+  list.appendChild(sec3);
+  PREMIUM_ITEMS.filter(x => x.pet).forEach(item => {
+    const owned = state.ownedPets.includes(item.pet);
+    const stars = TG_STARS[item.id];
+    const div = document.createElement('div'); div.className = 'shop-item premium-card' + (owned ? ' owned' : '');
+    div.innerHTML = `<span class="emoji">${item.icon}</span><div class="info"><div class="name">${item.name} ${owned ? '<span class="owned-pill">✓ В КОЛЛЕКЦИИ</span>' : ''}</div><div class="sub">${item.desc}</div></div><div class="buy-col"><div class="price-pill">${stars ? '⭐' + stars : item.price + '₽'}</div><button ${(!owned && premiumAvailable()) ? '' : 'disabled'}>${owned ? '✓' : 'КУПИТЬ'}</button></div>`;
+    div.querySelector('button').onclick = () => buyPremium(item.id);
     list.appendChild(div);
   });
   document.getElementById('premiumModal').classList.add('active');
@@ -4284,16 +4420,39 @@ function openAch() {
 function openPrestigeShop() {
   document.getElementById('pStarsView').textContent = state.prestigeStars || 0;
   const list = document.getElementById('prestigeShopList'); list.innerHTML = '';
+  // ===== УЛУЧШЕНИЯ (навсегда) =====
+  const sec1 = document.createElement('div'); sec1.className = 'shop-section';
+  sec1.innerHTML = '⬆️ УЛУЧШЕНИЯ <span class="shop-section-sub">действуют навсегда</span>';
+  list.appendChild(sec1);
   Object.values(PRESTIGE_SHOP).forEach(p => {
     const lvl = state.prestigePurchases[p.id] || 0;
     const maxed = lvl >= p.max;
     const can = state.prestigeStars >= p.cost && !maxed;
     const div = document.createElement('div'); div.className = 'shop-item';
-    div.innerHTML = `<span class="emoji">${p.icon}</span><div class="info"><div class="name">${p.name} ${lvl}/${p.max}</div><div class="price">${maxed?'МАКС':`${p.cost}⭐`}</div><div class="sub">${p.desc}</div></div><button ${can?'':'disabled'}>${maxed?'✓':'КУПИТЬ'}</button>`;
+    div.innerHTML = `<span class="emoji">${p.icon}</span><div class="info"><div class="name">${p.name} <span class="lvl-pill">${lvl}/${p.max}</span></div><div class="price">${maxed?'МАКС':`${p.cost}⭐`}</div><div class="sub">${p.desc}</div></div><button ${can?'':'disabled'}>${maxed?'✓':'КУПИТЬ'}</button>`;
     div.querySelector('button').onclick = () => {
       if (!can) return;
       state.prestigeStars -= p.cost; state.prestigePurchases[p.id] = lvl + 1;
       toast(`${p.name}!`); sfx('levelup'); vibrate([20, 40, 20]);
+      updateHUD(); save(); openPrestigeShop();
+    };
+    list.appendChild(div);
+  });
+  // ===== РАСХОДНИКИ (мгновенно) =====
+  const sec2 = document.createElement('div'); sec2.className = 'shop-section';
+  sec2.innerHTML = '🧨 РАСХОДНИКИ <span class="shop-section-sub">эффект сразу</span>';
+  list.appendChild(sec2);
+  STAR_GOODS.forEach(g => {
+    const can = state.prestigeStars >= g.cost;
+    const div = document.createElement('div'); div.className = 'shop-item consumable';
+    div.innerHTML = `<span class="emoji">${g.icon}</span><div class="info"><div class="name">${g.name}</div><div class="price">${g.cost}⭐</div><div class="sub">${g.desc}</div></div><button ${can?'':'disabled'}>КУПИТЬ</button>`;
+    div.querySelector('button').onclick = () => {
+      if (state.prestigeStars < g.cost) return;
+      state.prestigeStars -= g.cost;
+      const res = g.apply();
+      let msg = g.name + '!';
+      if (g.id === 'rain') msg = res > 0 ? `🌧️ Дождь! Поспело грядок: ${res}` : '🌧️ Дождь прошёл, но грядки пусты';
+      toast(msg); sfx('levelup'); vibrate([20, 40, 20]);
       updateHUD(); save(); openPrestigeShop();
     };
     list.appendChild(div);
