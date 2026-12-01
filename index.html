@@ -299,6 +299,12 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div style="text-align:center;font-size:6px;opacity:0.85;margin-bottom:8px;line-height:1.7">ПРИГЛАШАЙ ДРУЗЕЙ — ПОЛУЧАЙ НАГРАДЫ<br>ДРУГ ДОЛЖЕН ЗАПУСТИТЬ ИГРУ ПО ТВОЕЙ ССЫЛКЕ</div>
   <div id="refLinkBox" style="background:#000;border:2px solid #FCFCFC;padding:7px;font-size:6px;word-break:break-all;color:#58D854;margin-bottom:6px;line-height:1.6"></div>
   <button class="claim-all-btn" id="refCopyBtn">📋 СКОПИРОВАТЬ ССЫЛКУ</button>
+  <div id="refOwnCode" style="text-align:center;font-size:7px;margin:8px 0 4px;color:#A4E4FC;line-height:1.6"></div>
+  <div style="margin-top:6px;border-top:2px dashed #3C3C3C;padding-top:8px">
+    <div style="text-align:center;font-size:6px;color:#7C7C7C;margin-bottom:5px;line-height:1.6">ДРУГ УЖЕ В ИГРЕ? ПУСТЬ ВВЕДЕТ ТВОЙ КОД У СЕБЯ:<br>👥 ДРУЗЬЯ → ПОЛЕ НИЖЕ</div>
+    <input id="refCodeInput" type="text" inputmode="numeric" placeholder="код друга" style="width:100%;padding:9px;background:#000;border:2px solid #7C7C7C;color:#F8B800;font-family:monospace;font-size:11px;text-align:center;box-sizing:border-box">
+    <button class="claim-all-btn" id="refCodeBtn" style="margin-top:5px">🔗 У МЕНЯ ЕСТЬ КОД ДРУГА</button>
+  </div>
   <div id="refProgress" style="margin:8px 0"></div>
   <div id="refList"></div>
   <button class="close-btn" onclick="closeModal('refModal')">ЗАКРЫТЬ</button>
@@ -371,7 +377,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.8tg • диагностика рефералок</div>
+  <div class="menu-version">v51.10tg • коды друзей</div>
 </div>
 
 <div id="toasts"></div>
@@ -2958,7 +2964,7 @@ function renderLbList(arr, tab, currentWeek, isCached, myIdx) {
     info.textContent = '📴 ОФФЛАЙН — последние данные';
     list.appendChild(info);
   }
-  if (arr.length === 0) { list.innerHTML = '<div class="stat-row">Пока никого!</div>'; return; }
+  if (!arr.length) { list.innerHTML = '<div class="stat-row">Пока никого!</div>'; return; }
   if (tab === 'season') {
     const end = new Date(seasonEndTime());
     const info = document.createElement('div');
@@ -2966,27 +2972,60 @@ function renderLbList(arr, tab, currentWeek, isCached, myIdx) {
     info.textContent = `НЕДЕЛЯ ${currentWeek} • ДО ${end.getDate()}.${end.getMonth()+1}`;
     list.appendChild(info);
   }
-  arr.slice(0, 20).forEach((row, i) => {
-    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
+  const valOf = row => tab === 'all' ? (row.coins || 0) : (row.weekly || 0);
+  // ── ПЬЕДЕСТАЛ ТОП-3 ──
+  const podCount = Math.min(3, arr.length);
+  const podium = document.createElement('div');
+  podium.style.cssText = 'display:flex;align-items:flex-end;justify-content:center;gap:5px;margin-bottom:8px;padding:10px 4px;background:#000;border:3px solid #7C7C7C';
+  const order = podCount === 3 ? [1, 0, 2] : podCount === 2 ? [1, 0] : [0];
+  order.forEach(idx => {
+    const row = arr[idx];
+    const col = idx === 0 ? '#F8B800' : idx === 1 ? '#B8B8C8' : '#AC7C00';
+    const hgt = idx === 0 ? 110 : idx === 1 ? 90 : 76;
+    const isMe = row.name === state.playerName;
+    const lvl = row.level ? ' <span style="color:#A4E4FC;font-weight:normal">⭐' + row.level + '</span>' : '';
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;background:#14141f;border:3px solid ' + col + ';padding:5px 3px;width:84px;height:' + hgt + 'px;overflow:hidden;justify-content:flex-start';
+    div.innerHTML =
+      '<div style="font-size:15px;line-height:1">' + (idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉') + '</div>' +
+      '<div style="font-size:24px;line-height:1.1">' + (row.avatar || '🌱') + '</div>' +
+      '<div style="font-size:6px;font-weight:bold;color:' + (isMe ? '#58D854' : '#FCFCFC') + ';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (row.name || '???') + lvl + '</div>' +
+      '<div style="font-size:8px;color:' + col + ';font-weight:bold">' + valOf(row).toLocaleString('ru-RU') + '</div>';
+    podium.appendChild(div);
+  });
+  list.appendChild(podium);
+  // ── СПИСОК 4–20 ──
+  arr.slice(3, 20).forEach((row, i) => {
+    const rank = i + 4;
     const isMe = row.name === state.playerName;
     const div = document.createElement('div');
     div.className = 'stat-row';
-    div.style.background = isMe ? '#005800' : 'transparent';
-    const value = tab === 'all' ? (row.coins || 0) : (row.weekly || 0);
-    const av = row.avatar || '🌱';
-    div.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${medal} <span style="font-size:14px">${av}</span> <b>${row.name||'???'}</b></span><b style="color:#F8B800">${value.toLocaleString('ru-RU')}</b>`;
+    div.style.background = isMe ? '#005800' : (i % 2 ? 'rgba(255,255,255,0.05)' : 'transparent');
+    const lvl = row.level ? '<span style="color:#A4E4FC;font-size:6px"> ⭐' + row.level + '</span>' : '';
+    div.innerHTML = `<span style="flex:0 0 20px;color:#7C7C7C">${rank}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="font-size:13px">${row.avatar||'🌱'}</span> <b>${row.name||'???'}</b>${lvl}</span><b style="color:#F8B800">${valOf(row).toLocaleString('ru-RU')}</b>`;
     list.appendChild(div);
   });
-  if (myIdx >= 20 && myIdx < arr.length) {
-    const row = arr[myIdx];
-    const value = tab === 'all' ? (row.coins || 0) : (row.weekly || 0);
+  // ── РАЗРЫВ ДО СЛЕДУЮЩЕГО + ТЫ ──
+  let myPos = myIdx >= 0 ? myIdx : arr.findIndex(r => r.name === state.playerName);
+  if (myPos > 0 && myPos < arr.length) {
+    const gap = valOf(arr[myPos - 1]) - valOf(arr[myPos]);
+    if (gap > 0) {
+      const gapDiv = document.createElement('div');
+      gapDiv.style.cssText = 'text-align:center;font-size:6px;color:#A4E4FC;padding:6px 2px;line-height:1.6';
+      gapDiv.innerHTML = '📈 До ' + myPos + '-го места не хватает: <b style="color:#F8B800">' + gap.toLocaleString('ru-RU') + '</b>';
+      list.appendChild(gapDiv);
+    }
+  }
+  if (myPos >= 20 && myPos < arr.length) {
+    const row = arr[myPos];
     const div = document.createElement('div');
     div.className = 'stat-row';
     div.style.background = '#005800';
-    div.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">#${myIdx+1} <span style="font-size:14px">${row.avatar||'🌱'}</span> <b>${row.name||'???'}</b> (ТЫ)</span><b style="color:#F8B800">${value.toLocaleString('ru-RU')}</b>`;
+    div.innerHTML = `<span style="flex:0 0 20px;color:#58D854">#${myPos+1}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="font-size:13px">${row.avatar||'🌱'}</span> <b>${row.name||'???'}</b> (ТЫ)</span><b style="color:#F8B800">${valOf(row).toLocaleString('ru-RU')}</b>`;
     list.appendChild(div);
   }
 }
+
 
 // ============= МОДАЛКА ИМЕНИ =============
 let selectedAvatar = '🌱';
@@ -3434,6 +3473,21 @@ function openRef() {
     try { if (tgWebApp.writeToClipboard) { tgWebApp.writeToClipboard(link); ok = true; } else if (navigator.clipboard) { await navigator.clipboard.writeText(link); ok = true; } } catch(e) {}
     toast(ok ? '📋 Ссылка скопирована!' : link);
     sfx('reward');
+  };
+  const refUid = tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user && tgWebApp.initDataUnsafe.user.id;
+  document.getElementById('refOwnCode').innerHTML = 'ТВОЙ КОД: <b style="color:#F8B800;font-size:10px">' + (refUid || '—') + '</b><br>диктуй его другу, если ссылка не сработала';
+  document.getElementById('refCodeBtn').onclick = async () => {
+    const code = document.getElementById('refCodeInput').value.trim();
+    if (!refUid) { toast('Открой игру через бота'); return; }
+    if (!/^\d{3,}$/.test(code)) { toast('Код — число из 3+ цифр'); sfx('error'); return; }
+    if (code === String(refUid)) { toast('Это твой собственный код 😄'); return; }
+    toast('⏳ Проверяем код...');
+    try {
+      await fetch(TG_SHOP_API + '/launch?user_id=' + refUid + '&ref=' + code, {method: 'POST'});
+      toast('✅ Код принят! Друг получит заслугу.');
+      sfx('reward'); vibrate([20, 40, 20]);
+      document.getElementById('refCodeInput').value = '';
+    } catch(e) { toast('Нет связи с магазином'); }
   };
   tgCheckRefs().then(() => {
     document.getElementById('refProgress').innerHTML = '<div style="text-align:center;font-size:8px;line-height:1.7">ПРИГЛАШЕНО ДРУЗЕЙ: <b style="color:#F8B800">' + state.refCount + '</b> / 25</div>';
