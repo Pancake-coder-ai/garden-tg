@@ -383,7 +383,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.14tg • ёлка: новый арт</div>
+  <div class="menu-version">v51.16tg • календарь: полный набор</div>
 </div>
 
 <div id="toasts"></div>
@@ -520,6 +520,7 @@ const PLANTS = {
   nebula:{id:'nebula',emoji:'🌌',name:'Небула',price:120000000,growTime:660,reward:20000000,xp:2400,unlock:24,prestigeReq:2},
   saturn:{id:'saturn',emoji:'🪐',name:'Сатурн',price:300000000,growTime:780,reward:60000000,xp:4000,unlock:28,prestigeReq:2},
   golden:{id:'golden',emoji:'🌟',name:'Золотой',price:0,growTime:60,reward:4000,xp:120,special:true},
+  podarok:{id:'podarok',emoji:'🎁',name:'Подарок',price:0,growTime:120,reward:1500,xp:30,special:true},
   carrot_tomato:{id:'carrot_tomato',emoji:'🥕🍅',name:'Морк.томат',price:0,growTime:45,reward:60,xp:5,unlock:1,hybrid:true},
   corn_pumpkin:{id:'corn_pumpkin',emoji:'🌽🎃',name:'Кукур.тыква',price:0,growTime:90,reward:350,xp:12,unlock:1,hybrid:true},
   sunflower_rose:{id:'sunflower_rose',emoji:'🌻🌹',name:'Солн.роза',price:0,growTime:150,reward:2200,xp:35,unlock:1,hybrid:true},
@@ -563,6 +564,7 @@ const SKINS = {
   beach:{id:'beach',name:'Пляж',icon:'🏖️',price:20000,sky1:'#F8B800',sky2:'#A4E4FC',ground:'#F8B800'},
   night:{id:'night',name:'Ночь',icon:'🌙',price:80000,sky1:'#0000FC',sky2:'#0078F8',ground:'#005800'},
   winter:{id:'winter',name:'Зима',icon:'❄️',price:60000,sky1:'#A4E4FC',sky2:'#F8F8FC',ground:'#E8F8FC'},
+  frostnight:{id:'frostnight',name:'Морозная ночь',icon:'❄️',price:0,sky1:'#010B2E',sky2:'#123C78',ground:'#F4F8FF',event:true},
   sakura:{id:'sakura',name:'Сакура',icon:'🌸',price:250000,sky1:'#FCBCB0',sky2:'#F8F8F8',ground:'#58D854'},
   space:{id:'space',name:'Космос',icon:'🌌',price:1000000,sky1:'#000',sky2:'#6844FC',ground:'#A800A8'},
   village:{id:'village',name:'Деревня',icon:'🏡',price:5000000,sky1:'#A4E4FC',sky2:'#F8F8F8',ground:'#00A800'},
@@ -1523,7 +1525,7 @@ function drawBackground() {
     ctx.fillStyle = isNightNow ? '#5a5a7a' : '#FCFCFC';
   });
   const horizonY = Math.floor(VH*0.42);
-  const winterNow = currentSeason().id === 'winter' || state.activeSkin === 'winter';
+  const winterNow = currentSeason().id === 'winter' || (state.activeSkin === 'winter' || state.activeSkin === 'frostnight');
   const treeDark = isNightNow ? '#000' : (winterNow ? '#F8F8F8' : '#005800');
   const trunkDark = isNightNow ? '#000' : '#3C2000';
   for (let k = 0; k < VW+10; k += 12) {
@@ -1608,7 +1610,7 @@ function drawPlot(l, i) {
   }
   ctx.fillStyle = '#58D854';
   for (let k = 0; k < 3; k++) { const tx = x+1+((seed+k*5)%Math.max(1,w-2)); ctx.fillRect(tx,y-1,1,1); }
-  if (currentSeason().id === 'winter' || state.activeSkin === 'winter') {
+  if (currentSeason().id === 'winter' || (state.activeSkin === 'winter' || state.activeSkin === 'frostnight')) {
     ctx.fillStyle = '#FCFCFC';
     ctx.fillRect(x, y, w, 2);
     ctx.fillRect(x+2, y+2, Math.max(1,Math.round(w*0.3)), 1);
@@ -1679,7 +1681,7 @@ function drawPixelPlant(x, y, s, progress, seedId, golden) {
 }
 function updateAtmosphere() {
   const season = currentSeason().id;
-  const snowing = season === 'winter' || state.activeSkin === 'winter';
+  const snowing = season === 'winter' || (state.activeSkin === 'winter' || state.activeSkin === 'frostnight');
   let leafColor = '#58D854';
   if (season === 'autumn') leafColor = '#F8B800';
   else if (snowing) leafColor = '#FCFCFC';
@@ -1717,6 +1719,7 @@ function drawXmasTree() {
   const cx = Math.min(Math.max(Math.round(VW*0.12), 17), Math.max(17, VW - 17));
   const gy = Math.floor(VH*0.42);
   const now = Date.now();
+  const lvl = state.xmasTree ? state.xmasTree.level : 0;
 
   // --- мягкая тень на земле ---
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
@@ -1753,51 +1756,71 @@ function drawXmasTree() {
   tier(gy - 17, 14, 8);
   tier(gy - 11, 15, 8);
 
-  // --- гирлянда: волнистая нить с переливающимися лампочками ---
-  const cols = ['#F83800', '#F8B800', '#3CBCFC', '#FCFCFC', '#F878F8'];
-  for (let i = 0; i <= 15; i++) {
-    const x = cx - 14 + i * 2;
-    const t = i / 15;
-    const y = Math.round(gy - 6 - (1 - t) * 15 - Math.sin(i * 0.9 + now / 400) * 1.5);
-    ctx.globalAlpha = 0.55 + 0.45 * Math.sin(now / 240 + i * 1.9);
-    ctx.fillStyle = cols[i % cols.length];
-    ctx.fillRect(x, y, 1, 2);
+  // --- УР.1: первые игрушки (3 шт) ---
+  if (lvl >= 1) {
+    const orn1 = [[-3,-27],[4,-22],[-8,-15]];
+    const oc1 = ['#F83800', '#F8B800', '#3CBCFC'];
+    for (let k = 0; k < orn1.length; k++) {
+      ctx.fillStyle = oc1[k % oc1.length];
+      ctx.fillRect(cx + orn1[k][0], gy + orn1[k][1], 2, 2);
+    }
   }
-  ctx.globalAlpha = 1;
-
-  // --- ёлочные игрушки ---
-  const orn = [[-3,-27],[2,-26],[-6,-20],[5,-21],[0,-19],[-9,-14],[8,-13],[-2,-12],[8,-8],[-12,-9]];
-  const oc = ['#F83800', '#F8B800', '#3CBCFC', '#F878F8', '#FCFCFC'];
-  for (let k = 0; k < orn.length; k++) {
-    ctx.fillStyle = oc[k % oc.length];
-    ctx.fillRect(cx + orn[k][0], gy + orn[k][1], 2, 2);
-  }
-
-  // --- звезда со свечением ---
-  const sy = gy - 38;
-  ctx.fillStyle = 'rgba(248,216,0,0.30)';
-  ctx.fillRect(cx - 4, sy - 4, 9, 9);
-  ctx.fillStyle = '#F8D800';
-  const star = ['..#..', '.###.', '#####', '.###.', '.#.#.'];
-  for (let ry = 0; ry < star.length; ry++) {
-    for (let rx = 0; rx < star[ry].length; rx++) {
-      if (star[ry][rx] === '#') ctx.fillRect(cx - 2 + rx, sy + ry, 1, 1);
+  // --- УР.3: ещё игрушки ---
+  if (lvl >= 3) {
+    const orn2 = [[2,-26],[-6,-20],[8,-13],[-2,-12],[8,-8],[-12,-9]];
+    const oc2 = ['#F878F8', '#FCFCFC', '#F8B800', '#3CBCFC', '#F83800', '#F878F8'];
+    for (let k = 0; k < orn2.length; k++) {
+      ctx.fillStyle = oc2[k % oc2.length];
+      ctx.fillRect(cx + orn2[k][0], gy + orn2[k][1], 2, 2);
     }
   }
 
-  // --- подарки у основания ---
-  const drawGift = (gx, baseY, w, h, col, rib) => {
-    ctx.fillStyle = col;
-    ctx.fillRect(gx, baseY - h, w, h);
-    ctx.fillStyle = rib;
-    ctx.fillRect(gx + (w >> 1), baseY - h, 1, h);
-    ctx.fillRect(gx, baseY - h + 1, w, 1);
-    ctx.fillRect(gx + (w >> 1) - 1, baseY - h - 1, 1, 1);
-    ctx.fillRect(gx + (w >> 1) + 1, baseY - h - 1, 1, 1);
-  };
-  drawGift(cx - 12, gy + 6, 6, 5, '#D82800', '#F8B800');
-  drawGift(cx + 5, gy + 6, 5, 4, '#0078F8', '#FCFCFC');
-  drawGift(cx - 1, gy + 6, 4, 3, '#00A800', '#F8B800');
+  // --- УР.2: подарки под ёлкой ---
+  if (lvl >= 2) {
+    const drawGift = (gx, baseY, w, h, col, rib) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(gx, baseY - h, w, h);
+      ctx.fillStyle = rib;
+      ctx.fillRect(gx + (w >> 1), baseY - h, 1, h);
+      ctx.fillRect(gx, baseY - h + 1, w, 1);
+      ctx.fillRect(gx + (w >> 1) - 1, baseY - h - 1, 1, 1);
+      ctx.fillRect(gx + (w >> 1) + 1, baseY - h - 1, 1, 1);
+    };
+    drawGift(cx - 12, gy + 6, 6, 5, '#D82800', '#F8B800');
+    if (lvl >= 3) drawGift(cx + 5, gy + 6, 5, 4, '#0078F8', '#FCFCFC');
+    if (lvl >= 4) drawGift(cx - 1, gy + 6, 4, 3, '#00A800', '#F8B800');
+  }
+
+  // --- УР.4: большая звезда со свечением ---
+  if (lvl >= 4) {
+    const sy = gy - 38;
+    ctx.fillStyle = 'rgba(248,216,0,0.30)';
+    ctx.fillRect(cx - 4, sy - 4, 9, 9);
+    ctx.fillStyle = '#F8D800';
+    const star = ['..#..', '.###.', '#####', '.###.', '.#.#.'];
+    for (let ry = 0; ry < star.length; ry++) {
+      for (let rx = 0; rx < star[ry].length; rx++) {
+        if (star[ry][rx] === '#') ctx.fillRect(cx - 2 + rx, sy + ry, 1, 1);
+      }
+    }
+  }
+
+  // --- УР.5: сказочная гирлянда с переливающимися огнями ---
+  if (lvl >= 5) {
+    // мягкое волшебное свечение вокруг ёлки
+    ctx.fillStyle = 'rgba(248,216,0,0.08)';
+    ctx.fillRect(cx - 17, gy - 40, 34, 48);
+    const cols = ['#F83800', '#F8B800', '#3CBCFC', '#FCFCFC', '#F878F8'];
+    for (let i = 0; i <= 15; i++) {
+      const x = cx - 14 + i * 2;
+      const t = i / 15;
+      const y = Math.round(gy - 6 - (1 - t) * 15 - Math.sin(i * 0.9 + now / 400) * 1.5);
+      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(now / 240 + i * 1.9);
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(x, y, 1, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
 }
 
 function render() {
@@ -1833,6 +1856,7 @@ const PLANT_PALETTES = {
   crystal:{c:'#3CBCFC',C:'#A4E4FC',w:'#FCFCFC',d:'#0078F8'},
   frost:{b:'#3CBCFC',B:'#A4E4FC',w:'#FCFCFC',d:'#0078F8'},
   golden:{y:'#F8B800',Y:'#FCFCFC',o:'#FC7460',w:'#FCFCFC'},
+  podarok:{r:'#D82800',R:'#F83800',y:'#F8B800',Y:'#FCFCFC',g:'#00A800'},
   carrot_tomato:{g:'#00A800',G:'#58D854',o:'#FC7460',O:'#F8B800',r:'#D82800',R:'#FC7460',w:'#FCFCFC',d:'#005800'},
   corn_pumpkin:{g:'#58D854',G:'#B8F8B8',y:'#F8B800',o:'#FC7460',P:'#FCFCFC',d:'#005800'},
   sunflower_rose:{g:'#00A800',G:'#58D854',y:'#F8B800',p:'#D82800',P:'#FCFCFC',d:'#005800'},
@@ -1856,6 +1880,7 @@ const PLANT_MAPS = {
   crystal:[['c'],['.c.','ccc'],['.c.','cCc'],['.c.','cCc','.c.'],['.c.','cCc','cCw','.c.']],
   frost:[['b'],['.b.','bbb'],['.b.','bBb'],['.b.','bBb','.b.'],['.b.','bBb','bBw','.b.']],
   golden:[['y'],['.y.','yyy'],['.y.','yYy'],['.y.','yYy','.y.'],['.y.','yYy','yYw','.y.']],
+  podarok:[['g'],['.g.','.y.'],['.y.','rRr','rRr'],['..y..','.rRr.','.rRr.','.rRr.'],['..Y..','.rRr.','.rRr.','.rRr.','.rrr.']],
   carrot_tomato:[['g'],['.g.','ggg'],['.g.','gGg'],['.g.','gGg','.g.'],['.g.','oOo','oRw','.g.']],
   corn_pumpkin:[['g'],['.g.','ggg'],['.g.','gGg'],['.g.','gGg','.y.'],['.g.','yoy','oPo','.y.']],
   sunflower_rose:[['g'],['.g.','ggg'],['.g.','gGg'],['.g.','ygy','.g.'],['.g.','yPy','ypp','.y.']],
@@ -3540,6 +3565,18 @@ function claimTreasureChest() {
     }
     extra = ' + 🌟 ЗОЛОТОЕ!';
   }
+
+  if (day === 7) {
+    for (let i = 0; i < currentPlotsCount(); i++) {
+      const pl = state.plots[i];
+      if (pl && !pl.seed) { pl.seed = 'podarok'; pl.progress = 0; break; }
+    }
+    extra += ' + 🎁 РАСТЕНИЕ!';
+  }
+  if (day === 12 && !state.ownedSkins.includes('frostnight')) {
+    state.ownedSkins.push('frostnight');
+    extra += ' + ❄️ СКИН!';
+  }
   toast(`🗺️ +${coins.toLocaleString('ru-RU')}${extra}`);
   sfx('reward'); vibrate([30, 60, 30]);
   updateHUD(); save(); openPremium();
@@ -3933,6 +3970,9 @@ function buildXmasGrid() {
     else if (d === today) div.classList.add('today');
     if (isFuture) div.style.opacity = '0.45';
     let prize = (250 * d).toLocaleString('ru-RU') + '💰';
+    if (d % 4 === 0 && d !== 12) prize += '+🌟';
+    if (d === 7) prize = '🎁 РАСТЕНИЕ';
+    if (d === 12) prize = '❄️ СКИН';
     if (d === 25) prize = '+1⭐';
     if (d === 31) prize = '+2⭐';
     div.innerHTML = '<span class="d-ico">' + (claimed ? '✅' : isFuture ? '🔒' : '🎁') + '</span>' + d + '<br><b>' + prize + '</b>';
@@ -3956,7 +3996,7 @@ function claimXmas(day) {
   const coins = 250 * day;
   state.coins += coins; state.stats.totalEarned += coins; state.stats.weeklyEarned += coins;
   let extra = '';
-  if (day % 5 === 0) {
+  if (day % 4 === 0 && day !== 12) {
     for (let i = 0; i < currentPlotsCount(); i++) {
       const pl = state.plots[i];
       if (pl && !pl.seed) { pl.seed = 'golden'; pl.golden = true; pl.progress = 0; break; }
@@ -4108,7 +4148,7 @@ function renderQuestTab(tab) {
 function openSkins() {
   const list = document.getElementById('skinList'); list.innerHTML = '';
   Object.values(SKINS).forEach(sk => {
-    if (sk.premium || sk.ref || (sk.ads && !state.ownedSkins.includes(sk.id))) return;
+    if (sk.premium || sk.ref || sk.event && !state.ownedSkins.includes(sk.id) || (sk.ads && !state.ownedSkins.includes(sk.id))) return;
     const owned = state.ownedSkins.includes(sk.id);
     const active = state.activeSkin === sk.id;
     const div = document.createElement('div'); div.className = 'shop-item';
