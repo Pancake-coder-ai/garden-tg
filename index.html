@@ -295,6 +295,12 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="close-btn" onclick="closeModal('adRewardsModal')">ЗАКРЫТЬ</button>
 </div></div>
 
+<div class="modal" id="treeModal"><div class="modal-content"><h2>🎄 ЁЛКА</h2>
+  <div id="treeInfo" style="text-align:center;margin-bottom:10px;line-height:1.8;font-size:8px"></div>
+  <button class="close-btn" id="treeUpBtn" style="background:#00A800">УЛУЧШИТЬ</button>
+  <button class="close-btn" onclick="closeModal('treeModal')">ЗАКРЫТЬ</button>
+</div></div>
+
 <div class="modal" id="refModal"><div class="modal-content"><h2>👥 ДРУЗЬЯ</h2>
   <div style="text-align:center;font-size:6px;opacity:0.85;margin-bottom:8px;line-height:1.7">ПРИГЛАШАЙ ДРУЗЕЙ — ПОЛУЧАЙ НАГРАДЫ<br>ДРУГ ДОЛЖЕН ЗАПУСТИТЬ ИГРУ ПО ТВОЕЙ ССЫЛКЕ</div>
   <div id="refLinkBox" style="background:#000;border:2px solid #FCFCFC;padding:7px;font-size:6px;word-break:break-all;color:#58D854;margin-bottom:6px;line-height:1.6"></div>
@@ -377,7 +383,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.10tg • коды друзей</div>
+  <div class="menu-version">v51.12tg • новогодняя ёлка</div>
 </div>
 
 <div id="toasts"></div>
@@ -593,8 +599,9 @@ const ACHIEVEMENTS = [
   {id:'bug10',name:'Скорпион',desc:'10 жуков',icon:'✨',target:10,type:'bug',reward:3000},
   {id:'xmas1',name:'Зимняя сказка',desc:'Играй в декабре',icon:'🎄',target:1,type:'xmas',reward:1000},
   {id:'gh5',name:'Тепличник',desc:'Теплица 5 ур.',icon:'🪴',target:5,type:'gh',reward:10000},
-  {id:'cosmic3',name:'Вселенная',desc:'3 космических растения',icon:'🌌',target:3,type:'cosmic',reward:50000}
-];
+  {id:'cosmic3',name:'Вселенная',desc:'3 космических растения',icon:'🌌',target:3,type:'cosmic',reward:50000},
+  {id:'refs1',name:'Наставник',desc:'Пригласи 1 друга',icon:'🤝',target:1,type:'refs',reward:500},
+  {id:'refs10',name:'Социальный садовод',desc:'10 друзей в саду',icon:'👥',target:10,type:'refs',reward:5000}];
 const DAILY_POOL = [
   {icon:'💰',reward:100},{icon:'💰',reward:250},{icon:'💎',reward:500},{icon:'💰',reward:800},
   {icon:'💎',reward:1200},{icon:'🎁',reward:2000},{icon:'🏆',reward:5000},{icon:'💰',reward:300},
@@ -727,7 +734,8 @@ function defaultState() {
     ads:{watched:0},
     adBoosts:{coinUntil:0,growUntil:0},
     tgTasks:{coins:0,double:0,grow:0,water:0,sub:false,subClicked:false},
-    refCount:0,refClaimed:0,
+    refCount:0,refClaimed:0,refCodeUsed:false,
+    xmasTree:{level:0},
     autoPlant:false,
     fortune:{day:0},
     weather:{id:'clear',changedAt:Date.now()},
@@ -1543,15 +1551,29 @@ function drawBackground() {
     ctx.fillRect(trX-4, trY-15, 8, 6);
     ctx.fillRect(trX-2, trY-19, 4, 5);
     ctx.fillStyle = '#7C4400'; ctx.fillRect(trX-1, trY, 2, 2);
-    const orn = ['#D82800','#F8B800','#3CBCFC'];
-    for (let k = 0; k < 6; k++) {
+    const treeLvl = state.xmasTree ? state.xmasTree.level : 0;
+    const orn = ['#D82800','#F8B800','#3CBCFC','#F878F8'];
+    const ornCount = 6 + treeLvl * 3;
+    for (let k = 0; k < ornCount; k++) {
       const ox = trX - 5 + ((k * 37) % 11);
       const oy = trY - 9 + ((k * 23) % 9);
-      ctx.fillStyle = orn[k % 3];
+      ctx.fillStyle = orn[k % 4];
       ctx.fillRect(ox, oy, 1, 1);
     }
+    if (treeLvl >= 2) {
+      const gc = ['#D82800','#3CBCFC','#F8B800'];
+      const gifts = Math.min(3, treeLvl - 1);
+      for (let g = 0; g < gifts; g++) {
+        ctx.fillStyle = gc[g % 3];
+        ctx.fillRect(trX - 9 + g * 7, trY + 2, 6, 4);
+        ctx.fillStyle = '#FCFCFC';
+        ctx.fillRect(trX - 9 + g * 7, trY + 2, 6, 1);
+      }
+    }
     const tw = 0.4 + Math.sin(Date.now()/250)*0.4;
-    ctx.fillStyle = '#F8B800'; ctx.fillRect(trX-1, trY-22, 2, 2);
+    const starS = treeLvl >= 4 ? 3 : 2;
+    ctx.fillStyle = '#F8B800';
+    ctx.fillRect(trX - Math.floor(starS/2), trY - 21 - Math.floor(starS/2), starS, starS);
     ctx.fillStyle = 'rgba(252,252,252,' + tw.toFixed(2) + ')';
     ctx.fillRect(trX, trY-21, 1, 1);
   }
@@ -2530,6 +2552,10 @@ function handlePointer(cx, cy) {
   const vx = (cx - rect.left) / rect.width * VW;
   const vy = (cy - rect.top) / rect.height * VH;
   if (state.bossActive && vy >= 15 && vy <= 23) { waterBoss(); sfx('water'); vibrate(5); return -1; }
+  if (isXmasTime()) {
+    const tX = Math.round(VW*0.12), tY = Math.round(VH*0.42);
+    if (Math.abs(vx - tX) < 20 && vy > tY - 34 && vy < tY + 14) { openTreeModal(); return -1; }
+  }
   for (let i = 0; i < plotLayout.length; i++) {
     const l = plotLayout[i];
     if (vx >= l.x && vx <= l.x+l.w && vy >= l.y && vy <= l.y+l.h) {
@@ -3462,6 +3488,30 @@ function claimTreasureChest() {
   sfx('reward'); vibrate([30, 60, 30]);
   updateHUD(); save(); openPremium();
 }
+function openTreeModal() {
+  const lvl = state.xmasTree ? state.xmasTree.level : 0;
+  const cost = 5000 * Math.pow(2, lvl);
+  const info = document.getElementById('treeInfo');
+  const perks = ['Базовая ёлка','+3 игрушки','Подарки под ёлкой!','+ещё игрушки','Большая звезда','МАКС: сказочная ёлка!'];
+  info.innerHTML = 'УРОВЕНЬ: <b style="color:#F8B800">' + lvl + '</b> / 5<br><span style="color:#A4E4FC;font-size:7px">' + (perks[lvl] || '') + '</span>' +
+    (lvl < 5 ? '<br>Следующий уровень: <b style="color:#F8B800">' + cost.toLocaleString('ru-RU') + '💰</b>' : '<br><b style="color:#58D854">Ёлка максимальная!</b>');
+  const btn = document.getElementById('treeUpBtn');
+  if (lvl >= 5) { btn.disabled = true; btn.textContent = 'МАКС ✓'; }
+  else {
+    btn.disabled = state.coins < cost;
+    btn.textContent = 'УЛУЧШИТЬ — ' + cost.toLocaleString('ru-RU') + '💰';
+    btn.onclick = () => {
+      const c = 5000 * Math.pow(2, state.xmasTree.level);
+      if (state.coins < c || state.xmasTree.level >= 5) return;
+      state.coins -= c;
+      state.xmasTree.level++;
+      toast('🎄 Ёлка ур. ' + state.xmasTree.level + '!');
+      sfx('levelup'); vibrate([30, 60, 30]);
+      updateHUD(); save(); openTreeModal();
+    };
+  }
+  document.getElementById('treeModal').classList.add('active');
+}
 function openRef() {
   const linkBox = document.getElementById('refLinkBox');
   const link = tgRefLink();
@@ -3487,6 +3537,14 @@ function openRef() {
       toast('✅ Код принят! Друг получит заслугу.');
       sfx('reward'); vibrate([20, 40, 20]);
       document.getElementById('refCodeInput').value = '';
+      if (!state.refCodeUsed) {
+        state.refCodeUsed = true;
+        state.coins += 250;
+        state.stats.totalEarned += 250;
+        state.stats.weeklyEarned += 250;
+        setTimeout(() => toast('🎁 Бонус приглашённого: +250 монет!'), 900);
+        updateHUD(); save();
+      }
     } catch(e) { toast('Нет связи с магазином'); }
   };
   tgCheckRefs().then(() => {
@@ -4090,6 +4148,7 @@ function checkAchievements() {
     else if (a.type === 'xmas') value = new Date().getMonth() === 11 ? 1 : 0;
     else if (a.type === 'gh') value = state.greenhouse ? state.greenhouse.level : 0;
     else if (a.type === 'cosmic') value = ['meteor','nebula','saturn'].filter(id => state.ownedSeeds.includes(id)).length;
+    else if (a.type === 'refs') value = state.refCount || 0;
     if (value >= a.target) { state.achievements[a.id] = true; toast(`${a.name}!`); sfx('reward'); updateHUD(); }
   });
 }
