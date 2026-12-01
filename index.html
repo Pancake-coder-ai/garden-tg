@@ -383,7 +383,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.12tg • новогодняя ёлка</div>
+  <div class="menu-version">v51.13tg • ёлка: фикс отрисовки</div>
 </div>
 
 <div id="toasts"></div>
@@ -1544,39 +1544,6 @@ function drawBackground() {
     ctx.fillRect(smX-3, smY-17, 6, 2); ctx.fillRect(smX-2, smY-21, 4, 4);
     ctx.fillStyle = '#6844FC'; ctx.fillRect(smX-1, smY-20, 2, 1);
   }
-  if (isXmasTime()) {
-    const trX = Math.round(VW*0.12), trY = horizonY;
-    ctx.fillStyle = '#005800';
-    ctx.fillRect(trX-6, trY-10, 12, 10);
-    ctx.fillRect(trX-4, trY-15, 8, 6);
-    ctx.fillRect(trX-2, trY-19, 4, 5);
-    ctx.fillStyle = '#7C4400'; ctx.fillRect(trX-1, trY, 2, 2);
-    const treeLvl = state.xmasTree ? state.xmasTree.level : 0;
-    const orn = ['#D82800','#F8B800','#3CBCFC','#F878F8'];
-    const ornCount = 6 + treeLvl * 3;
-    for (let k = 0; k < ornCount; k++) {
-      const ox = trX - 5 + ((k * 37) % 11);
-      const oy = trY - 9 + ((k * 23) % 9);
-      ctx.fillStyle = orn[k % 4];
-      ctx.fillRect(ox, oy, 1, 1);
-    }
-    if (treeLvl >= 2) {
-      const gc = ['#D82800','#3CBCFC','#F8B800'];
-      const gifts = Math.min(3, treeLvl - 1);
-      for (let g = 0; g < gifts; g++) {
-        ctx.fillStyle = gc[g % 3];
-        ctx.fillRect(trX - 9 + g * 7, trY + 2, 6, 4);
-        ctx.fillStyle = '#FCFCFC';
-        ctx.fillRect(trX - 9 + g * 7, trY + 2, 6, 1);
-      }
-    }
-    const tw = 0.4 + Math.sin(Date.now()/250)*0.4;
-    const starS = treeLvl >= 4 ? 3 : 2;
-    ctx.fillStyle = '#F8B800';
-    ctx.fillRect(trX - Math.floor(starS/2), trY - 21 - Math.floor(starS/2), starS, starS);
-    ctx.fillStyle = 'rgba(252,252,252,' + tw.toFixed(2) + ')';
-    ctx.fillRect(trX, trY-21, 1, 1);
-  }
   const w = currentWeather();
   if (w.id === 'rain' || w.id === 'storm') {
     ctx.fillStyle = '#A4E4FC';
@@ -1745,6 +1712,54 @@ function updateAtmosphere() {
   }
 }
 let renderRunning = false;
+function drawXmasTree() {
+  if (!isXmasTime()) return;
+  const trX = Math.round(VW*0.12), trY = Math.floor(VH*0.42);
+    // обводка, чтобы ёлка читалась на тёмном фоне
+  ctx.fillStyle = 'rgba(252,252,252,0.55)';
+  ctx.fillRect(trX - 9, trY - 26, 18, 4);
+  ctx.fillRect(trX - 11, trY - 22, 22, 6);
+  ctx.fillRect(trX - 13, trY - 16, 26, 8);
+  ctx.fillRect(trX - 2, trY - 8, 4, 12);
+  ctx.fillStyle = '#005800';
+    ctx.fillRect(trX-6, trY-10, 12, 10);
+    ctx.fillRect(trX-4, trY-15, 8, 6);
+    ctx.fillRect(trX-2, trY-19, 4, 5);
+    ctx.fillStyle = '#7C4400'; ctx.fillRect(trX-1, trY, 2, 2);
+    const treeLvl = state.xmasTree ? state.xmasTree.level : 0;
+    const orn = ['#D82800','#F8B800','#3CBCFC','#F878F8'];
+    const ornCount = 6 + treeLvl * 3;
+    for (let k = 0; k < ornCount; k++) {
+      const ox = trX - 5 + ((k * 37) % 11);
+      const oy = trY - 9 + ((k * 23) % 9);
+      ctx.fillStyle = orn[k % 4];
+      ctx.fillRect(ox, oy, 1, 1);
+    }
+    if (treeLvl >= 2) {
+      const gc = ['#D82800','#3CBCFC','#F8B800'];
+      const gifts = Math.min(3, treeLvl - 1);
+      for (let g = 0; g < gifts; g++) {
+        ctx.fillStyle = gc[g % 3];
+        ctx.fillRect(trX - 9 + g * 7, trY + 2, 6, 4);
+        ctx.fillStyle = '#FCFCFC';
+        ctx.fillRect(trX - 9 + g * 7, trY + 2, 6, 1);
+      }
+    }
+    const tw = 0.4 + Math.sin(Date.now()/250)*0.4;
+    const starS = treeLvl >= 4 ? 3 : 2;
+    ctx.fillStyle = '#F8B800';
+    ctx.fillRect(trX - Math.floor(starS/2), trY - 21 - Math.floor(starS/2), starS, starS);
+    ctx.fillStyle = 'rgba(252,252,252,' + tw.toFixed(2) + ')';
+    ctx.fillRect(trX, trY-21, 1, 1);
+
+  // свечение гирлянды для ночной видимости
+  const gl = 0.35 + Math.sin(Date.now()/300)*0.25;
+  ctx.fillStyle = 'rgba(248,184,0,' + gl.toFixed(2) + ')';
+  ctx.fillRect(trX - 8, trY - 9, 16, 1);
+  ctx.fillRect(trX - 6, trY - 4, 12, 1);
+  ctx.fillRect(trX - 10, trY - 14, 20, 1);
+}
+
 function render() {
   if (renderRunning) return;
   renderRunning = true;
@@ -1754,6 +1769,7 @@ function render() {
       ctx.clearRect(0,0,VW,VH);
       drawBackground(); drawFence();
       for (let i = 0; i < plotLayout.length; i++) drawPlot(plotLayout[i], i);
+      drawXmasTree();
       drawPetSprites();
       updateParticles(); updateAtmosphere();
       mainCtx.clearRect(0,0,W,H);
