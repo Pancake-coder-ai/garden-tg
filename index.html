@@ -187,8 +187,8 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 .premium-chest button:disabled{background:#3C3C3C;color:#7C7C7C}
 
 /* ===== ПРЕМИУМ-ВИТРИНА 2.0 ===== */
-#premiumModal .modal-content{background:linear-gradient(180deg,#1c1140 0%,#0e0a20 55%,#000 100%);border:3px solid #6844FC;box-shadow:0 0 32px rgba(104,68,252,0.4),inset 0 0 60px rgba(104,68,252,0.1);position:relative;overflow:hidden}
-#premiumModal .modal-content::before{content:'\2726  \2727    \2726   \2727  \2726    \2727 \2726   \2727';position:absolute;top:8px;left:0;right:0;text-align:center;color:rgba(248,216,0,0.55);font-size:10px;letter-spacing:16px;animation:twinkle 2.4s ease-in-out infinite;pointer-events:none;white-space:nowrap;z-index:0}
+#premiumModal .modal-content{background:linear-gradient(180deg,#1c1140 0%,#0e0a20 55%,#000 100%);border:3px solid #6844FC;box-shadow:0 0 32px rgba(104,68,252,0.4),inset 0 0 60px rgba(104,68,252,0.1);position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#premiumModal::before{content:'\2726  \2727    \2726   \2727  \2726    \2727 \2726   \2727';position:absolute;top:10%;left:0;right:0;text-align:center;color:rgba(248,216,0,0.5);font-size:11px;letter-spacing:18px;animation:twinkle 2.4s ease-in-out infinite;pointer-events:none;white-space:nowrap;z-index:0}
 #premiumModal .modal-content>*{position:relative;z-index:1}
 @keyframes twinkle{0%,100%{opacity:0.2}50%{opacity:0.85}}
 #premiumModal h2{background:linear-gradient(90deg,#F8D800,#FCFCFC,#F8D800);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shineText 3s linear infinite}
@@ -212,6 +212,8 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 .price-pill.gold{box-shadow:0 0 10px rgba(248,184,0,0.4)}
 .premium-chest{border:2px solid #F8B800;box-shadow:0 0 14px rgba(248,184,0,0.25)}
 .premium-chest button{position:relative;overflow:hidden}
+#offlineModal .modal-content{border-color:#F8B800;background:linear-gradient(180deg,#1c1600 0%,#000 80%)}
+#offlineModal h2{color:#F8B800;text-shadow:2px 2px 0 #000}
 </style>
 </head>
 <body>
@@ -312,6 +314,13 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="lb-refresh" id="lbRefreshBtn">🔄 ОБНОВИТЬ</button>
   <div id="lbList"></div><button class="close-btn" onclick="closeModal('lbModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="achModal"><div class="modal-content"><h2>🏆 ДОСТИЖЕНИЯ</h2><div id="achList"></div><button class="close-btn" onclick="closeModal('achModal')">ЗАКРЫТЬ</button></div></div>
+<div class="modal" id="offlineModal">
+<div class="modal-content">
+  <h2>🌙 ПОКА ТЕБЯ НЕ БЫЛО</h2>
+  <div class="welcome-box" id="offlineInfo"></div>
+  <button class="claim-all-btn" id="offlineClaimBtn">ЗАБРАТЬ 💰</button>
+</div>
+</div>
 <div class="modal" id="prestigeShopModal"><div class="modal-content"><h2>🛍️ ЗВЁЗДНЫЙ МАГАЗИН</h2><div class="stars-balance">⭐ <b id="pStarsView">0</b><span class="stars-balance-sub">престиж-звёзды</span></div><div id="prestigeShopList"></div><button class="close-btn" onclick="closeModal('prestigeShopModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="prestigeModal"><div class="modal-content"><h2>♻️ ПРЕСТИЖ</h2><div id="prestigeInfo" style="text-align:center;margin-bottom:12px;line-height:1.7;font-size:7px"></div><button class="close-btn" id="doPrestigeBtn">СБРОСИТЬ</button><button class="close-btn" onclick="closeModal('prestigeModal')">ОТМЕНА</button></div></div>
 <div class="modal" id="npcModal"><div class="modal-content"><h2>🧙 ТОРГОВЕЦ</h2><div id="npcOffer"></div><button class="close-btn" onclick="closeModal('npcModal')">УЙТИ</button></div></div>
@@ -437,7 +446,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.20tg • премиум: витрина 2.0</div>
+  <div class="menu-version">v51.22tg • оффлайн-доход</div>
 </div>
 
 <div id="toasts"></div>
@@ -825,6 +834,7 @@ let state = defaultState();
 
 // ============= СОХРАНЕНИЕ =============
 function save() {
+  state.lastSeen = Date.now();
   state.lastSave = Date.now();
   if (!state.timeGuard) state.timeGuard = {lastKnown:Date.now(),warned:false,blockUntil:0};
   state.timeGuard.lastKnown = Date.now();
@@ -994,20 +1004,96 @@ function checkTimeGuard() {
 
 // ============= ОФФЛАЙН-РОСТ =============
 function applyOfflineGrowth() {
-  const elapsed = (Date.now() - state.lastSave) / 1000;
-  if (elapsed < 30) return;
-  const capped = Math.min(elapsed, MAX_OFFLINE_MS / 1000);
-  let grown = 0;
-  state.plots.forEach(p => {
-    if (p && p.seed && p.progress < 100) {
-      const plant = PLANTS[p.seed];
-      if (!plant) return;
-      const rate = (100 / (plant.growTime * 2)) * 0.2;
-      p.progress = Math.min(100, p.progress + rate * capped);
-      if (p.progress >= 100) grown++;
+  if (!state.plots) return;
+  const last = state.lastSeen || Date.now();
+  const awayMs = Date.now() - last;
+  if (awayMs < 3 * 60000) return;
+  const effSec = Math.min(awayMs, MAX_OFFLINE_MS) / 1000;
+  // насколько усердно питомец работал без тебя
+  let rate = 0.2, petLabel = 'Без питомца сад рос сам по себе';
+  const ap = state.activePet;
+  if (ap && PETS[ap]) {
+    const ab = PETS[ap].ability;
+    if (ab === 'all3') { rate = 0.6; petLabel = PETS[ap].name + ' трудился на полную!'; }
+    else if (ab === 'all2' || ab === 'golden') { rate = 0.5; petLabel = PETS[ap].name + ' усердно собирал урожай'; }
+    else if (ab === 'all' || ab === 'harvest') { rate = 0.4; petLabel = PETS[ap].name + ' собирал урожай'; }
+    else { rate = 0.3; petLabel = PETS[ap].name + ' присматривал за садом'; }
+  }
+  let earned = 0, cycles = 0, grown = 0;
+  for (const pl of state.plots) {
+    if (!pl || !pl.seed) continue;
+    const plant = PLANTS[pl.seed];
+    if (!plant || plant.special) continue;
+    const growSec = plant.growTime || 60;
+    const c = Math.floor(effSec / growSec);
+    if (c > 0) {
+      let r = plant.reward * c * rate;
+      if (pl.golden) r *= 10;
+      earned += r; cycles += c;
+      pl.progress = Math.min(100, ((effSec % growSec) / growSec) * 100);
+    } else {
+      pl.progress = Math.min(100, pl.progress + (effSec / growSec) * 100);
+      if (pl.progress >= 100) grown++;
     }
-  });
-  if (grown > 0) setTimeout(() => toast(`Выросло: ${grown}`), 900);
+  }
+  earned = Math.round(earned);
+  if (earned > 0) {
+    state.coins += earned;
+    state.stats.totalEarned += earned;
+    state.stats.weeklyEarned += earned;
+    state.records.maxCoins = Math.max(state.records.maxCoins, state.coins);
+    const h = Math.floor(awayMs / 3600000), m = Math.floor((awayMs % 3600000) / 60000);
+    const awayStr = h > 0 ? h + 'ч ' + m + 'м' : m + ' мин';
+    setTimeout(() => showOfflineModal(awayStr, earned, cycles, grown, petLabel, awayMs > MAX_OFFLINE_MS), 800);
+  }
+  state.lastSeen = Date.now();
+}
+
+function showOfflineModal(awayStr, earned, cycles, grown, petLabel, capped) {
+  const info = document.getElementById('offlineInfo');
+  info.innerHTML =
+    '<div class="row"><span class="ico">🌙</span><div class="txt">Тебя не было: <b>' + awayStr + '</b>' + (capped ? ' (лимит 4ч)' : '') + '</div></div>' +
+    '<div class="row"><span class="ico">🐾</span><div class="txt">' + petLabel + '</div></div>' +
+    '<div class="row"><span class="ico">🌾</span><div class="txt">Собрано урожая: <b>' + cycles + '</b></div></div>' +
+    (grown ? '<div class="row"><span class="ico">🌱</span><div class="txt">Ещё поспело: <b>' + grown + '</b></div></div>' : '') +
+    '<div class="row"><span class="ico">💰</span><div class="txt">Заработано: <b>+' + earned.toLocaleString('ru-RU') + '</b></div></div>';
+  const btn = document.getElementById('offlineClaimBtn');
+  btn.textContent = 'ЗАБРАТЬ +' + earned.toLocaleString('ru-RU') + ' 💰';
+  document.getElementById('offlineModal').classList.add('active');
+  btn.onclick = () => {
+    document.getElementById('offlineModal').classList.remove('active');
+    sfx('reward'); vibrate([20, 40, 20]);
+    const L = plotLayout[1];
+    flyCoins(L ? L.cx : VW / 2, L ? L.cy : VH / 2, earned);
+    save();
+  };
+}
+
+function flyCoins(ix, iy, totalEarn) {
+  try {
+    const cv = document.getElementById('canvas');
+    const r = cv.getBoundingClientRect();
+    const sx = r.left + (ix / VW) * r.width;
+    const sy = r.top + (iy / VH) * r.height;
+    const target = document.getElementById('coins');
+    const tr = target.getBoundingClientRect();
+    const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    const n = Math.min(7, 3 + Math.floor(Math.log10(Math.max(1, totalEarn))));
+    for (let k = 0; k < n; k++) {
+      const el = document.createElement('div');
+      el.className = 'fly-coin';
+      el.textContent = '🪙';
+      el.style.left = (sx + Math.random() * 30 - 15) + 'px';
+      el.style.top = (sy + Math.random() * 16 - 8) + 'px';
+      el.style.fontSize = (12 + Math.random() * 6) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => {
+        el.style.left = tx + 'px'; el.style.top = ty + 'px';
+        el.style.opacity = '0.2'; el.style.transform = 'scale(0.5)';
+      }, 30 + k * 70);
+      setTimeout(() => el.remove(), 950 + k * 70);
+    }
+  } catch (e) {}
 }
 
 // ============= ИГРОВЫЕ ДЕЙСТВИЯ =============
@@ -1048,6 +1134,7 @@ function harvest(i, quiet) {
   let earn = Math.round(plant.reward * rewardMult() * getEventBonus(p.seed));
   if (p.golden) { earn *= 10; state.stats.totalGolden++; }
   if (!quiet) toast(`+${earn.toLocaleString('ru-RU')}`);
+  if (!quiet) { const L = plotLayout[i]; if (L) flyCoins(L.cx, L.cy, earn); }
   state.coins += earn;
   state.stats.totalEarned += earn;
   state.stats.weeklyEarned += earn;
