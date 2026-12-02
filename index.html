@@ -498,7 +498,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.29.4tg • панель: градиенты</div>
+  <div class="menu-version">v51.30.1tg • декор: адаптивный размер</div>
 </div>
 
 <div id="toasts"></div>
@@ -709,6 +709,7 @@ const DECOR = {
 };
 const DECOR_MAX=12;
 const DECOR_HW={bush:10,mush:8,tulip:11,stone:9,lamp:3,snowman:8,minitree:11,fountain:11,deer:9,goldfountain:11,sled:12,giftpile:10,goldendeer:9};
+function decorScale(){const sc=VW/110;return sc>=1?1:(sc<=0.55?0.55:sc);}
 
 // ===================== ОБЛИКИ ГРЯДОК (v51.27) =====================
 const PLOT_SKINS = {
@@ -810,6 +811,9 @@ let decorFxTimer=0;
 function drawDecorItem(id,x,y,night,alpha){
   ctx.save();
   if(alpha!==undefined)ctx.globalAlpha=alpha;
+  const _sc=decorScale();
+  ctx.translate(x*(1-_sc),y*(1-_sc));
+  ctx.scale(_sc,_sc);
   ctx.fillStyle='rgba(0,0,0,0.22)';ctx.fillRect(x-9,y-1,18,2);
   switch(id){
     case 'bush':
@@ -911,10 +915,10 @@ function drawDecor(){
     if((it.id==='fountain'||it.id==='goldfountain')&&now-decorFxTimer>260&&particles.length<90){
       decorFxTimer=now;
       const gold=it.id==='goldfountain';
-      particles.push({x:x+(Math.random()*10-5),y:y-22,vx:Math.random()*1.4-0.7,vy:-1.7-Math.random(),gravity:0.13,life:0.8,color:gold?'#F8D800':'#58D8FC',size:2});
+      const _pf=decorScale();particles.push({x:x+(Math.random()*10-5)*_pf,y:y-22*_pf,vx:Math.random()*1.4-0.7,vy:-1.7-Math.random(),gravity:0.13,life:0.8,color:gold?'#F8D800':'#58D8FC',size:2});
     }
     if(it.id==='lamp'&&night&&Math.random()<0.035&&particles.length<90){
-      particles.push({x:x+(Math.random()*40-20),y:y-16+(Math.random()*20-10),vx:Math.random()*0.6-0.3,vy:Math.random()*0.5-0.25,life:1.3,color:'#F8E878',size:1});
+      const _pf2=decorScale();particles.push({x:x+(Math.random()*40-20)*_pf2,y:y-16*_pf2+(Math.random()*20-10)*_pf2,vx:Math.random()*0.6-0.3,vy:Math.random()*0.5-0.25,life:1.3,color:'#F8E878',size:1});
     }
   }
 }
@@ -931,12 +935,13 @@ function drawDecorGhost(){
 
 function decorValidPos(fx,fy){
   const vx=fx*VW,vy=fy*VH;
-  const hw=(decorPlacing?(DECOR_HW[decorPlacing.id]||10):10);
-  const top=24;
+  const _sc=decorScale();
+  const hw=((decorPlacing?(DECOR_HW[decorPlacing.id]||10):10)||10)*_sc;
+  const top=24*_sc;
   for(const l of plotLayout){
     if(vx+hw>l.x-1&&vx-hw<l.x+l.w+1&&vy>l.y-top&&vy<l.y+l.h+2)return false;
   }
-  if(vy<VH*0.455||vy>VH*0.985||vx<hw+3||vx>VW-hw-3)return false;
+  if(vy<VH*0.455||vy>VH*0.99||vx<hw+3||vx>VW-hw-3)return false;
   if(isXmasTime()&&vx<VW*0.28&&vy<VH*0.62)return false;
   return true;
 }
@@ -976,11 +981,19 @@ function startDecorPlacement(id,index){
   sfx('plant');
 }
 
+function findNearestValidPos(fx,fy){
+  if(decorValidPos(fx,fy))return{fx,fy};
+  for(let r=8;r<=64;r+=8){for(let a=0;a<16;a++){const ang=a*Math.PI/8;
+    const cx=fx+Math.cos(ang)*r/VW,cy=fy+Math.sin(ang)*r/VH;
+    if(decorValidPos(cx,cy))return{fx:cx,fy:cy};}}
+  return null;
+}
 function confirmDecorPlacement(){
   if(!decorPlacing)return;
   if(!decorGhost.valid){
-    toast('❌ Тут нельзя поставить');sfx('error');
-    decorPlacing=null;showDecorCancel(false);return;
+    const near=findNearestValidPos(decorGhost.fx,decorGhost.fy);
+    if(near){decorGhost.fx=near.fx;decorGhost.fy=near.fy;toast('✨ Поставили в соседнее свободное место');}
+    else{toast('❌ Рядом нет места — попробуй дорожку');sfx('error');decorPlacing=null;showDecorCancel(false);return;}
   }
   const p=decorPlacing;
   if(p.index>=0){
@@ -1270,7 +1283,7 @@ function defaultState() {
     decor:{owned:[],items:[]},
     plotSkin:'classic',
     plotSkinsOwned:['classic'],
-    event:{snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0},
+    event:{snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},
     ads:{watched:0},
     adBoosts:{coinUntil:0,growUntil:0},
     tgTasks:{coins:0,double:0,grow:0,water:0,sub:false,subClicked:false},
@@ -1331,7 +1344,7 @@ function load() {
       offline:Object.assign(def.offline,data.offline||{}),
       timeGuard:Object.assign(def.timeGuard,data.timeGuard||{}),
       decor:Object.assign({owned:[],items:[]},data.decor||{}),
-      event:Object.assign({snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0},data.event||{})
+      event:Object.assign({snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},data.event||{})
     });
     if (!Array.isArray(merged.plots) || merged.plots.length !== PLOT_COUNT) {
       merged.plots = Array.from({length:PLOT_COUNT},()=>({seed:null,progress:0,golden:false}));
@@ -4007,6 +4020,7 @@ function eventTick() {
     }
     save();
   }
+  generateNyQuests();
   if (nyGifts.length < 2 && Date.now() > (state.event.nextAt || 0)) {
     spawnGift();
     const _storm = (state.event.stormUntil || 0) > Date.now();
@@ -4026,6 +4040,7 @@ function catchGift(gi) {
   state.event.collected += gain;
   state.event.giftsToday++;
   state.event.caughtTotal = (state.event.caughtTotal || 0) + 1;
+  if (g.type >= 1) state.event.caughtGolden = (state.event.caughtGolden || 0) + 1;
   const gx = g.x*VW;
   for (let k = 0; k < 10; k++) {
     particles.push({x: gx+(Math.random()*16-8), y: g.y+(Math.random()*10-5), vx: Math.random()*2-1, vy: -1-Math.random()*1.5, gravity: 0.08, life: 0.7+Math.random()*0.4, color: ['#FCFCFC','#F8D800','#D82800','#58D8FC'][k%4], size: 1+Math.floor(Math.random()*2)});
@@ -4082,6 +4097,50 @@ const NY_SHOP = [
   {id:'ruby',    icon:'💎', name:'Рубиновая звезда',           cost:200, cosmetic:'ruby', desc:'Ёлка: рубиновая верхушка'},
   {id:'goldendeer', icon:'🦌', name:'Золотой олень',           cost:250, decor:true, desc:'Декор: легендарная статуэтка'}
 ];
+// ===================== НЕДЕЛЬНЫЕ КВЕСТЫ ИВЕНТА =====================
+const NY_QUESTS = [
+  {id:'catch5',   icon:'🎁', name:'Поймай 5 подарков снежной почты',  snow:20, stat:'caughtTotal',  target:5},
+  {id:'catch15',  icon:'🎁', name:'Поймай 15 подарков снежной почты', snow:45, stat:'caughtTotal',  target:15},
+  {id:'golden',   icon:'⭐', name:'Поймай 1 золотой подарок',         snow:25, stat:'caughtGolden', target:1},
+  {id:'harvest30',icon:'🌾', name:'Собери 30 урожая',                 snow:25, stat:'totalHarvest', target:30},
+  {id:'earn100k', icon:'💰', name:'Заработай 100 000 монет',          snow:25, stat:'totalEarned',  target:100000},
+  {id:'decorate', icon:'🎀', name:'Размести 1 декор в саду',          snow:15, stat:'decorPlaced',  target:1}
+];
+function nyWeekId() {
+  const d = new Date();
+  return d.getFullYear() + '-' + Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 6048e5);
+}
+function nyStatValue(key) {
+  if (key === 'caughtTotal' || key === 'caughtGolden') return state.event[key] || 0;
+  if (key === 'decorPlaced') return state.stats.decorPlaced || 0;
+  return state.stats[key] || 0;
+}
+function generateNyQuests() {
+  const wid = nyWeekId();
+  if (state.event.week === wid && state.event.weekQuests && state.event.weekQuests.length) return;
+  const base = {};
+  NY_QUESTS.forEach(q => base[q.stat] = nyStatValue(q.stat));
+  const pool = NY_QUESTS.slice();
+  const picked = [];
+  while (picked.length < 3 && pool.length) picked.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]);
+  state.event.week = wid;
+  state.event.weekBase = base;
+  state.event.weekQuests = picked.map(q => ({id:q.id, claimed:false}));
+  save();
+  if (document.getElementById('nyShopModal') && document.getElementById('nyShopModal').classList.contains('active')) renderNyShop();
+}
+function nyQuestProgress(q) {
+  return Math.max(0, Math.min(q.target, nyStatValue(q.stat) - (state.event.weekBase[q.stat] || 0)));
+}
+function claimNyQuest(qref) {
+  const q = NY_QUESTS.find(x => x.id === qref.id);
+  if (!q || qref.claimed || nyQuestProgress(q) < q.target) return;
+  qref.claimed = true;
+  state.event.snow += q.snow;
+  toast('📅 Квест выполнен: +' + q.snow + ' ❄!');
+  sfx('reward'); vibrate([20, 40, 20]);
+  save(); renderNyShop();
+}
 
 function openEventShop() {
   if (!nyEventActive()) { toast('🎄 Ивент завершён — до следующего года!'); return; }
@@ -4103,6 +4162,26 @@ function renderNyShop() {
   const sv = document.getElementById('nySnowView');
   if (sv) sv.textContent = state.event.snow;
   const list = document.getElementById('nyShopList'); list.innerHTML = '';
+  generateNyQuests();
+  const qsec = document.createElement('div');
+  qsec.className = 'shop-section';
+  qsec.innerHTML = '📅 НЕДЕЛЬНЫЕ КВЕСТЫ <span class="shop-section-sub">новые каждый понедельник</span>';
+  list.appendChild(qsec);
+  state.event.weekQuests.forEach(qref => {
+    const q = NY_QUESTS.find(x => x.id === qref.id);
+    if (!q) return;
+    const prog = nyQuestProgress(q);
+    const done = prog >= q.target;
+    const div = document.createElement('div');
+    div.className = 'quest-item' + (qref.claimed ? ' done' : done ? ' ready' : '');
+    div.innerHTML = '<div class="q-head"><span class="q-name">' + q.icon + ' ' + q.name + '</span><span class="q-reward">+' + q.snow + ' ❄</span></div>'
+      + '<div class="q-bar"><div class="q-fill" style="width:' + Math.round(prog/q.target*100) + '%"></div></div>'
+      + '<div class="q-status">' + Math.min(prog, q.target) + ' / ' + q.target + '</div>'
+      + '<button class="claim-btn" ' + ((!done || qref.claimed) ? 'disabled' : '') + '>' + (qref.claimed ? '✓' : 'ЗАБРАТЬ') + '</button>';
+    const b = div.querySelector('.claim-btn');
+    if (done && !qref.claimed) b.onclick = () => claimNyQuest(qref);
+    list.appendChild(div);
+  });
   NY_SHOP.forEach(it => {
     const owned = !!state.event.shop[it.id];
     const can = state.event.snow >= it.cost;
