@@ -498,7 +498,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.30.2tg • подписка: реальная проверка</div>
+  <div class="menu-version">v51.30.3tg • престиж: премиум навсегда</div>
 </div>
 
 <div id="toasts"></div>
@@ -5421,9 +5421,11 @@ function openPrestige() {
 document.getElementById('doPrestigeBtn').onclick = () => {
   if (state.level < PRESTIGE_MIN_LEVEL) return;
   if (!confirm('Сбросить прогресс?')) return;
-  const keep = {stats:state.stats, achievements:state.achievements, claimedAchievements:state.claimedAchievements, prestige:state.prestige+1, prestigeStars:(state.prestigeStars||0)+1, prestigePurchases:state.prestigePurchases, skin:state.activeSkin, ownedSkins:state.ownedSkins, name:state.playerName, avatar:state.avatar, fishing:state.fishing, aquarium:state.aquarium, records:state.records, npcQuests:state.npcQuests, rewards:state.rewards, offline:state.offline, timeGuard:state.timeGuard, welcomeShown:true};
+  const PREMIUM_PETS_KEEP = ['unicorn', 'golddragon', 'rainbowdragon'];
+  const keep = {stats:state.stats, achievements:state.achievements, claimedAchievements:state.claimedAchievements, prestige:state.prestige+1, prestigeStars:(state.prestigeStars||0)+1, prestigePurchases:state.prestigePurchases, skin:state.activeSkin, ownedSkins:state.ownedSkins, name:state.playerName, avatar:state.avatar, fishing:state.fishing, aquarium:state.aquarium, records:state.records, npcQuests:state.npcQuests, rewards:state.rewards, offline:state.offline, timeGuard:state.timeGuard, premium:state.premium, ownedPets:state.ownedPets.filter(p => PREMIUM_PETS_KEEP.includes(p)), decor:state.decor, plotSkin:state.plotSkin, plotSkinsOwned:state.plotSkinsOwned, event:state.event, tgTasks:state.tgTasks, xmasTree:state.xmasTree, welcomeShown:true};
   state = defaultState();
-  Object.assign(state, {stats:keep.stats, achievements:keep.achievements, claimedAchievements:keep.claimedAchievements, prestige:keep.prestige, prestigeStars:keep.prestigeStars, prestigePurchases:keep.prestigePurchases, activeSkin:keep.skin, ownedSkins:keep.ownedSkins, playerName:keep.name, avatar:keep.avatar, fishing:keep.fishing, aquarium:keep.aquarium, records:keep.records, npcQuests:keep.npcQuests, rewards:keep.rewards, offline:keep.offline, timeGuard:keep.timeGuard, welcomeShown:true});
+  Object.assign(state, {stats:keep.stats, achievements:keep.achievements, claimedAchievements:keep.claimedAchievements, prestige:keep.prestige, prestigeStars:keep.prestigeStars, prestigePurchases:keep.prestigePurchases, activeSkin:keep.skin, ownedSkins:keep.ownedSkins, playerName:keep.name, avatar:keep.avatar, fishing:keep.fishing, aquarium:keep.aquarium, records:keep.records, npcQuests:keep.npcQuests, rewards:keep.rewards, offline:keep.offline, timeGuard:keep.timeGuard, premium:keep.premium, ownedPets:keep.ownedPets, decor:keep.decor, plotSkin:keep.plotSkin, plotSkinsOwned:keep.plotSkinsOwned, event:keep.event, tgTasks:keep.tgTasks, xmasTree:keep.xmasTree, welcomeShown:true});
+  if (state.activePet && !state.ownedPets.includes(state.activePet)) state.activePet = state.ownedPets[0] || null;
   toast(`Престиж ${state.prestige}!`);
   setTimeout(() => showEventBanner('ОТКРЫТО: ' + nextPrestigeReward(state.prestige)), 1400);
   if (state.prestige === 1) setTimeout(() => showEventBanner('ЗОЛОТОЙ ПРУД ОТКРЫТ!'), 1500);
