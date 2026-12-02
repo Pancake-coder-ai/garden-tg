@@ -233,30 +233,6 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 @keyframes petalFall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(118vh) rotate(360deg)}}
 #eventSnow.pulse{animation:snowPulse 1s ease-in-out infinite;border-color:#3CBCFC}
 @keyframes snowPulse{0%,100%{box-shadow:0 0 4px rgba(60,188,252,.4)}50%{box-shadow:0 0 14px rgba(60,188,252,.95)}}
-
-/* ===== ПАНЕЛЬ САДА v2 (v51.29.3) ===== */
-#controls{gap:3px;padding:5px 3px 7px}
-.btn{padding:6px 1px;justify-content:center;box-shadow:inset 0 2px 0 rgba(255,255,255,0.4),inset 0 -3px 0 rgba(0,0,0,0.35)}
-.btn:active{transform:translateY(2px);filter:brightness(1.35);box-shadow:inset 0 3px 0 rgba(0,0,0,0.3)}
-.btn .lbl{display:none}
-.btn .ico{font-size:19px;line-height:1;filter:drop-shadow(1px 1px 0 rgba(0,0,0,0.6))}
-/* группировка: тёплые — экономика, холодные — живое/вода, нейтральные — прогресс */
-#shopBtn{background:#E08000}
-#craftBtn{background:#E8B400}
-#questBtn{background:#D82800}
-#achBtn{background:#C01818}
-#lbBtn{background:#C8A018}
-#dailyBtn{background:#FC7460}
-#fishBtn{background:#3C9CFC}
-#aquaBtn{background:#20C8C8}
-#skinBtn{background:#6844FC}
-#prestigeShopBtn{background:#F85898}
-#petBtn{background:#18A018}
-#upgradeBtn{background:#A018A8}
-#statBtn{background:#50505C}
-#prestigeBtn{background:#7A28D8}
-.btn-badge.show{display:flex;animation:badgePop 0.35s cubic-bezier(.2,1.4,.4,1)}
-@keyframes badgePop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -494,7 +470,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.29.3tg • панель сада v2</div>
+  <div class="menu-version">v51.29.2tg • меню: окна сразу</div>
 </div>
 
 <div id="toasts"></div>
