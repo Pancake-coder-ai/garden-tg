@@ -498,7 +498,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.30.1tg • декор: адаптивный размер</div>
+  <div class="menu-version">v51.30.2tg • подписка: реальная проверка</div>
 </div>
 
 <div id="toasts"></div>
@@ -4295,7 +4295,7 @@ function renderTgTaskList(list) {
   if (state.tgTasks.sub) {
     sub.innerHTML = '<span class="emoji">🔔</span><div class="info"><div class="name">Канал разработчика</div><div class="sub">Награда получена ✓</div></div><button disabled>✓</button>';
   } else {
-    sub.innerHTML = '<span class="emoji">🔔</span><div class="info"><div class="name">Подписка на канал</div><div class="sub">+' + (500 * state.level).toLocaleString('ru-RU') + ' монет (разово)</div></div><button>' + (state.tgTasks.subClicked ? '✅ Я ПОДПИСАЛСЯ' : '🔔 ОТКРЫТЬ КАНАЛ') + '</button>';
+    sub.innerHTML = '<span class="emoji">🔔</span><div class="info"><div class="name">Подписка на канал</div><div class="sub">+' + (500 * state.level).toLocaleString('ru-RU') + ' монет (разово)</div></div><button>' + (state.tgTasks.subClicked ? '✅ ПРОВЕРИТЬ' : '🔔 ОТКРЫТЬ КАНАЛ') + '</button>';
     sub.querySelector('button').onclick = () => { if (state.tgTasks.subClicked) tgClaimSub(); else tgOpenChannel(); };
   }
   list.appendChild(sub);
@@ -4321,16 +4321,29 @@ function tgOpenChannel() {
 }
 function tgClaimSub() {
   if (state.tgTasks.sub) return;
-  state.tgTasks.sub = true;
-  const amount = 500 * state.level;
-  state.coins += amount;
-  state.stats.totalEarned += amount;
-  state.stats.weeklyEarned += amount;
-  state.records.maxCoins = Math.max(state.records.maxCoins || 0, state.coins);
-  toast('🔔 +' + amount.toLocaleString('ru-RU') + ' за подписку!');
-  showEventBanner('🔔 СПАСИБО ЗА ПОДПИСКУ!');
-  sfx('levelup'); vibrate([30, 60, 30]);
-  updateHUD(); save(); openAdRewards();
+  const _u = (typeof tgUserId === 'function') ? tgUserId() : (tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user ? String(tgWebApp.initDataUnsafe.user.id) : null);
+  if (!_u) { toast('Проверка доступна в Telegram'); return; }
+  toast('⏳ Проверяю подписку...');
+  fetch(TG_SHOP_API + '/checksub?user_id=' + _u)
+    .then(r => r.json())
+    .then(j => {
+      if (j && j.subscribed) {
+        state.tgTasks.sub = true;
+        const amount = 500 * state.level;
+        state.coins += amount;
+        state.stats.totalEarned += amount;
+        state.stats.weeklyEarned += amount;
+        state.records.maxCoins = Math.max(state.records.maxCoins || 0, state.coins);
+        toast('🔔 +' + amount.toLocaleString('ru-RU') + ' за подписку!');
+        showEventBanner('🔔 СПАСИБО ЗА ПОДПИСКУ!');
+        sfx('levelup'); vibrate([30, 60, 30]);
+        updateHUD(); save(); openAdRewards();
+      } else {
+        toast('Подписка не найдена — подпишись и жми снова');
+        sfx('error');
+      }
+    })
+    .catch(() => toast('Сеть глючит — попробуй ещё раз'));
 }
 function tgGrantSilent(id) {
   if (state.premium.owned.includes(id)) return;
