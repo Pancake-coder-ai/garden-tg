@@ -233,6 +233,34 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 @keyframes petalFall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(118vh) rotate(360deg)}}
 #eventSnow.pulse{animation:snowPulse 1s ease-in-out infinite;border-color:#3CBCFC}
 @keyframes snowPulse{0%,100%{box-shadow:0 0 4px rgba(60,188,252,.4)}50%{box-shadow:0 0 14px rgba(60,188,252,.95)}}
+
+/* ===== ПАНЕЛЬ САДА v3 (v51.29.4) — градиенты ===== */
+#controls{gap:4px;padding:5px 4px 7px}
+.btn{padding:6px 1px;justify-content:center;border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),inset 0 -3px 0 rgba(0,0,0,0.28)}
+.btn:active{transform:translateY(2px);filter:brightness(1.3);
+  box-shadow:inset 0 3px 0 rgba(0,0,0,0.3)}
+.btn .lbl{display:none}
+.btn .ico{font-size:19px;line-height:1;filter:drop-shadow(1px 1px 0 rgba(0,0,0,0.55))}
+/* тёплые — экономика */
+#shopBtn{background:linear-gradient(180deg,#F29B18 0%,#E08000 55%,#B06400 100%)}
+#craftBtn{background:linear-gradient(180deg,#F8CC20 0%,#E8B400 55%,#B89000 100%)}
+#questBtn{background:linear-gradient(180deg,#F03808 0%,#D82800 55%,#A81E00 100%)}
+#achBtn{background:linear-gradient(180deg,#D82420 0%,#C01818 55%,#961010 100%)}
+#lbBtn{background:linear-gradient(180deg,#DCB424 0%,#C8A018 55%,#9C7C10 100%)}
+#dailyBtn{background:linear-gradient(180deg,#FF8A70 0%,#FC7460 55%,#D05444 100%)}
+/* холодные — живое и вода */
+#fishBtn{background:linear-gradient(180deg,#58B0FC 0%,#3C9CFC 55%,#2878D4 100%)}
+#aquaBtn{background:linear-gradient(180deg,#34DCDC 0%,#20C8C8 55%,#149E9E 100%)}
+#skinBtn{background:linear-gradient(180deg,#7E5CFC 0%,#6844FC 55%,#4C2CD4 100%)}
+#prestigeShopBtn{background:linear-gradient(180deg,#FC6CA8 0%,#F85898 55%,#D03C78 100%)}
+/* нейтральные — прогресс */
+#petBtn{background:linear-gradient(180deg,#24BC24 0%,#18A018 55%,#0E7C0E 100%)}
+#upgradeBtn{background:linear-gradient(180deg,#B424BC 0%,#A018A8 55%,#7C1084 100%)}
+#statBtn{background:linear-gradient(180deg,#5E5E6C 0%,#50505C 55%,#3C3C46 100%)}
+#prestigeBtn{background:linear-gradient(180deg,#8E3CEC 0%,#7A28D8 55%,#5E1CB0 100%)}
+.btn-badge.show{display:flex;animation:badgePop 0.35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes badgePop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -470,7 +498,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.29.2tg • меню: окна сразу</div>
+  <div class="menu-version">v51.29.4tg • панель: градиенты</div>
 </div>
 
 <div id="toasts"></div>
