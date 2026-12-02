@@ -222,6 +222,8 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 @keyframes premiumFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 .menu-premium::after{content:'';position:absolute;top:0;left:-80%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.35),transparent);animation:btnShine 3s ease infinite}
 .menu-xmas{background:linear-gradient(180deg,#D82800,#8F1600);box-shadow:inset 0 -4px 0 rgba(0,0,0,.4),3px 3px 0 #000,0 0 18px rgba(216,40,0,0.4)}
+.menu-ny{background:linear-gradient(90deg,#0078F8,#3CBCFC,#0078F8);background-size:200% 100%;animation:premiumFlow 4s linear infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.4),3px 3px 0 #000,0 0 18px rgba(60,188,252,0.5);position:relative;overflow:hidden}
+.menu-ny::after{content:'';position:absolute;top:0;left:-80%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);animation:btnShine 3s ease infinite}
 
 .menu-label{font-size:6px;color:#A4E4FC;opacity:0.85;text-align:center;letter-spacing:2px;margin:6px 0 1px;font-family:monospace}
 #menuPremiumBtn .lock-badge{top:3px;right:3px;box-shadow:1px 1px 0 #000;border-width:1px}
@@ -229,6 +231,8 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 .main-menu::before{content:'🌸';position:fixed;top:-6vh;left:12%;font-size:18px;opacity:0.65;animation:petalFall 12s linear infinite;pointer-events:none}
 .main-menu::after{content:'🌸';position:fixed;top:-6vh;left:78%;font-size:13px;opacity:0.45;animation:petalFall 16s linear infinite 5s;pointer-events:none}
 @keyframes petalFall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(118vh) rotate(360deg)}}
+#eventSnow.pulse{animation:snowPulse 1s ease-in-out infinite;border-color:#3CBCFC}
+@keyframes snowPulse{0%,100%{box-shadow:0 0 4px rgba(60,188,252,.4)}50%{box-shadow:0 0 14px rgba(60,188,252,.95)}}
 </style>
 </head>
 <body>
@@ -240,6 +244,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
     <div class="hud-chip" id="level">⭐ 1</div>
     <div class="hud-chip" id="weather">☀️ ЯСНО</div>
     <div class="hud-chip" id="season">🌸 ВЕСНА</div>
+    <div class="hud-chip" id="eventSnow" style="display:none;color:#A4E4FC;pointer-events:auto;cursor:pointer" onclick="openEventShop()">❄ 0</div>
     <div class="hud-chip" id="offlineBadge" style="display:none">📴 OFF</div>
     <div class="hud-chip" id="menuToggle">☰</div>
     <div class="hud-chip" id="musicToggle">🔊</div>
@@ -294,7 +299,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="close-btn" onclick="closeModal('rulesModal')">ПОНЯТНО</button>
 </div></div>
 
-<div class="modal" id="shopModal"><div class="modal-content"><h2>🛒 МАГАЗИН</h2><div id="shopList"></div><button class="close-btn" onclick="closeModal('shopModal')">ЗАКРЫТЬ</button></div></div>
+<div class="modal" id="shopModal"><div class="modal-content"><h2>🛒 МАГАЗИН</h2><div class="tabs"><button class="tab-btn active" id="shopTabPlants" onclick="setShopTab('plants')">🌱 РАСТЕНИЯ</button><button class="tab-btn" id="shopTabDecor" onclick="setShopTab('decor')">🎀 ДЕКОР</button><button class="tab-btn" id="shopTabSkins" onclick="setShopTab('skins')">🧱 ОБЛИКИ</button></div><div id="shopList"></div><button class="close-btn" onclick="closeModal('shopModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="upgradeModal"><div class="modal-content"><h2>⚡ УЛУЧШЕНИЯ</h2><div id="upgradeList"></div><button class="close-btn" onclick="closeModal('upgradeModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="craftModal"><div class="modal-content"><h2>⚒️ КРАФТ</h2><div id="craftList"></div><button class="close-btn" onclick="closeModal('craftModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="petModal"><div class="modal-content"><h2>🐶 ПИТОМЦЫ</h2><div id="petList"></div><button class="close-btn" onclick="closeModal('petModal')">ЗАКРЫТЬ</button></div></div>
@@ -446,6 +451,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
     <div class="menu-label">— ИГРА —</div>
     <button class="menu-btn menu-play" id="menuPlayBtn">▶ ИГРАТЬ</button>
     <button class="menu-btn menu-xmas" id="menuXmasBtn" style="display:none">🎄 НОВОГОДНИЙ КАЛЕНДАРЬ<span class="lock-badge" id="xmasBadge" style="background:#00A800;display:none">🎁</span></button>
+    <button class="menu-btn menu-ny" id="menuNyBtn" style="display:none">🎁 СНЕЖНАЯ ПОЧТА <span id="menuNySnow"></span></button>
     <button class="menu-btn menu-premium" id="menuPremiumBtn" style="display:none">💎 ПРЕМИУМ<span class="lock-badge" style="background:#F8B800;color:#000;border-color:#000">NEW</span></button>
     <div class="menu-label">— ДРУЗЬЯ И НАГРАДЫ —</div>
     <div class="menu-grid">
@@ -464,7 +470,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.25tg • воркер: новые товары</div>
+  <div class="menu-version">v51.29.2tg • меню: окна сразу</div>
 </div>
 
 <div id="toasts"></div>
@@ -656,6 +662,399 @@ const SKINS = {
   aurora:{id:'aurora',name:'Аврора',icon:'🌌',price:0,sky1:'#081226',sky2:'#1e6c5c',ground:'#0d3c2c',ref:true},
   royal:{id:'royal',name:'Королевский',icon:'👑',price:0,sky1:'#2a1040',sky2:'#6844fc',ground:'#3c2050',ref:true}
 };
+
+// ===================== ДЕКОР САДА (v51.26) =====================
+const DECOR = {
+  bush:{icon:'🌿',name:'Куст',price:500,rarity:'common',desc:'Зелёный и пушистый'},
+  mush:{icon:'🍄',name:'Грибочки',price:800,rarity:'common',desc:'Лесные жители'},
+  tulip:{icon:'🌷',name:'Тюльпаны',price:1500,rarity:'common',desc:'Яркая клумба'},
+  stone:{icon:'🪨',name:'Мшистый камень',price:2000,rarity:'common',desc:'Стоит веками'},
+  lamp:{icon:'🏮',name:'Фонарик',price:5000,rarity:'rare',desc:'Светится ночью!'},
+  snowman:{icon:'⛄',name:'Снеговик',price:10000,rarity:'rare',desc:'Только зимой!',winter:true},
+  minitree:{icon:'🎄',name:'Мини-ёлочка',price:15000,rarity:'rare',desc:'Маленькая волшебница',winter:true},
+  fountain:{icon:'⛲',name:'Фонтан',price:25000,rarity:'epic',desc:'Журчит и брызгается'},
+  deer:{icon:'🦌',name:'Олень',price:0,rarity:'epic',desc:'Эксклюзив премиума',stars:true},
+  goldfountain:{icon:'✨',name:'Золотой фонтан',price:0,rarity:'legendary',desc:'Легенда сада',stars:true},
+  sled:{icon:'🛷',name:'Санки',price:0,rarity:'epic',desc:'Зимние санки у ёлки',event:true},
+  giftpile:{icon:'🎁',name:'Куча подарков',price:0,rarity:'epic',desc:'Горы подарков!',event:true},
+  goldendeer:{icon:'🦌',name:'Золотой олень',price:0,rarity:'legendary',desc:'Легендарная статуэтка',event:true}
+};
+const DECOR_MAX=12;
+const DECOR_HW={bush:10,mush:8,tulip:11,stone:9,lamp:3,snowman:8,minitree:11,fountain:11,deer:9,goldfountain:11,sled:12,giftpile:10,goldendeer:9};
+
+// ===================== ОБЛИКИ ГРЯДОК (v51.27) =====================
+const PLOT_SKINS = {
+  classic:{base:'#3C2000',top:'#7C4400',row:'#1a0d00',pebble:'#7C7C7C',tuft:'#58D854',snow:null},
+  wood:   {base:'#2E1A08',top:'#9A6224',row:'#1a0d00',pebble:'#B08050',tuft:'#58D854',snow:null},
+  stone:  {base:'#3A3F46',top:'#6E747C',row:'#23272C',pebble:'#9AA0A8',tuft:'#8FD854',snow:null},
+  frost:  {base:'#3C4050',top:'#7C86A8',row:'#262a36',pebble:'#B8C4E8',tuft:'#CFE8FC',snow:'#FCFCFC'},
+  gold:   {base:'#3A2E00',top:'#C8A018',row:'#241c00',pebble:'#F8D800',tuft:'#E8D858',snow:null}
+};
+const SKINS_META = {
+  classic:{name:'Классика',   icon:'🟫', price:0},
+  wood:   {name:'Деревянные', icon:'🪵', price:20000},
+  stone:  {name:'Каменные',   icon:'🪨', price:50000},
+  frost:  {name:'Морозные',   icon:'❄️', price:0, event:true},
+  gold:   {name:'Золотые',    icon:'🏆', price:0, stars:49}
+};
+function applyPlotSkin(id) {
+  if (!state.plotSkinsOwned.includes(id)) return;
+  state.plotSkin = id;
+  toast('🧱 ' + SKINS_META[id].name + ' облик применён!');
+  sfx('levelup'); vibrate([20,40,20]);
+  checkAchievements(); save();
+}
+function plotSkinFx() {
+  if (state.plotSkin === 'gold' && Math.random() < 0.025 && particles.length < 90) {
+    const n = currentPlotsCount();
+    if (n > 0) {
+      const l = plotLayout[Math.floor(Math.random()*n)];
+      particles.push({x:l.cx, y:l.y+4, vx:(Math.random()-0.5)*0.4, vy:-0.8, gravity:-0.01, life:0.9, color:'#F8D800', size:1});
+    }
+  }
+}
+function drawMiniPlot(cv, skinId) {
+  const c2 = cv.getContext('2d');
+  const SK = PLOT_SKINS[skinId] || PLOT_SKINS.classic;
+  const w = cv.width, h = cv.height;
+  c2.fillStyle = '#3CBCFC'; c2.fillRect(0,0,w,h);
+  c2.fillStyle = '#00A800'; c2.fillRect(0,h-6,w,6);
+  c2.fillStyle = SK.base; c2.fillRect(6,10,w-12,h-18);
+  c2.fillStyle = SK.top; c2.fillRect(6,10,w-12,4);
+  c2.fillStyle = SK.row;
+  for (let k=1;k<3;k++) c2.fillRect(7, 10+Math.round((h-18)*k/3), w-14, 1);
+  c2.fillStyle = SK.pebble;
+  for (let k=0;k<4;k++) c2.fillRect(8+((k*17)%(w-20)), 14+((k*11)%(h-26)), 2, 1);
+  c2.fillStyle = SK.tuft;
+  for (let k=0;k<4;k++) c2.fillRect(8+((k*13)%(w-18)), 8, 1, 2);
+  if (SK.snow) {
+    c2.fillStyle = SK.snow;
+    c2.fillRect(6,10,w-12,3);
+    c2.fillRect(9,13,Math.max(1,Math.round((w-12)*0.3)),1);
+    c2.fillRect(6+Math.round((w-12)*0.62),13,Math.max(1,Math.round((w-12)*0.3)),1);
+  }
+  c2.strokeStyle = '#000'; c2.lineWidth = 1; c2.strokeRect(6.5,10.5,w-13,h-19);
+}
+function renderShopSkins() {
+  syncShopTabs();
+  const list = document.getElementById('shopList'); list.innerHTML = '';
+  const hdr = document.createElement('div');
+  hdr.className = 'shop-section';
+  hdr.innerHTML = '🧱 ОБЛИКИ ГРЯДОК <span class="shop-section-sub">один стиль на все грядки</span>';
+  list.appendChild(hdr);
+  Object.keys(SKINS_META).forEach(id => {
+    const M = SKINS_META[id];
+    const owned = state.plotSkinsOwned.includes(id);
+    const active = state.plotSkin === id;
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (id === 'gold' ? ' legendary' : id === 'frost' ? ' epic' : '');
+    let btn;
+    if (active) btn = '<button disabled>✓ ВЫБРАН</button>';
+    else if (M.event) btn = '<button disabled>🎄 ИВЕНТ</button>';
+    else if (M.stars) btn = '<button>⭐' + M.stars + '</button>';
+    else if (owned) btn = '<button>ВЫБРАТЬ</button>';
+    else btn = '<button ' + (state.coins >= M.price ? '' : 'disabled') + '>КУПИТЬ</button>';
+    div.innerHTML = '<span class="emoji">' + M.icon + '</span><div class="info"><div class="name">' + M.name + ' ' + (active ? '<span class="owned-pill">✓ ВЫБРАН</span>' : '') + '</div><div class="price">' + (M.stars ? '⭐' + M.stars + ' в премиуме' : M.price > 0 ? M.price.toLocaleString('ru-RU') + '💰' : 'бесплатно') + '</div><div class="sub">' + (id === 'classic' ? 'Стандартный вид сада' : id === 'wood' ? 'Тёплое дерево, рыхлая земля' : id === 'stone' ? 'Холодный камень, крепко надолго' : id === 'frost' ? 'Снежные шапки круглый год' : 'Золото с искрами — статус!') + '</div></div>' + btn;
+    const cv = document.createElement('canvas');
+    cv.width = 110; cv.height = 48;
+    cv.style.cssText = 'image-rendering:pixelated;border:2px solid #000;flex-shrink:0';
+    drawMiniPlot(cv, id);
+    div.insertBefore(cv, div.querySelector('.info').nextSibling);
+    div.querySelector('button').onclick = () => {
+      if (active) return;
+      if (M.stars) { closeModal('shopModal'); openPremium(); return; }
+      if (owned) { applyPlotSkin(id); renderShopSkins(); return; }
+      if (state.coins >= M.price) {
+        state.coins -= M.price;
+        state.plotSkinsOwned.push(id);
+        applyPlotSkin(id);
+        renderShopSkins();
+      }
+    };
+    list.appendChild(div);
+  });
+  document.getElementById('shopModal').classList.add('active');
+}
+let decorPlacing=null;
+const decorGhost={fx:.5,fy:.85,valid:false};
+let decorFxTimer=0;
+
+function drawDecorItem(id,x,y,night,alpha){
+  ctx.save();
+  if(alpha!==undefined)ctx.globalAlpha=alpha;
+  ctx.fillStyle='rgba(0,0,0,0.22)';ctx.fillRect(x-9,y-1,18,2);
+  switch(id){
+    case 'bush':
+      ctx.fillStyle='#005800';ctx.fillRect(x-10,y-10,20,10);
+      ctx.fillStyle='#00A800';ctx.fillRect(x-8,y-14,16,6);
+      ctx.fillStyle='#00D000';ctx.fillRect(x-6,y-14,3,3);ctx.fillRect(x+1,y-15,4,3);ctx.fillRect(x-2,y-16,3,2);break;
+    case 'mush':
+      ctx.fillStyle='#F8E0C8';ctx.fillRect(x-2,y-8,4,8);
+      ctx.fillStyle='#D82800';ctx.fillRect(x-8,y-13,16,6);ctx.fillRect(x-6,y-15,12,3);
+      ctx.fillStyle='#FCFCFC';ctx.fillRect(x-5,y-12,2,2);ctx.fillRect(x+2,y-11,2,2);ctx.fillRect(x-1,y-14,2,2);break;
+    case 'tulip':
+      for(const [ox,c] of [[-8,'#D82800'],[0,'#F8B800'],[8,'#F878F8']]){
+        ctx.fillStyle='#00A800';ctx.fillRect(x+ox-1,y-9,2,9);
+        ctx.fillStyle=c;ctx.fillRect(x+ox-3,y-13,6,5);ctx.fillRect(x+ox-2,y-14,4,1);
+      }
+      ctx.fillStyle='#007800';ctx.fillRect(x-11,y-1,22,1);break;
+    case 'stone':
+      ctx.fillStyle='#8E949C';ctx.fillRect(x-9,y-9,18,9);ctx.fillRect(x-6,y-12,12,4);
+      ctx.fillStyle='#6E747C';ctx.fillRect(x-9,y-3,18,3);
+      ctx.fillStyle='#00A800';ctx.fillRect(x-6,y-12,4,2);ctx.fillRect(x+1,y-11,3,2);break;
+    case 'lamp':
+      ctx.fillStyle='#3C3C3C';ctx.fillRect(x-1,y-15,2,15);ctx.fillRect(x-3,y-17,6,2);
+      if(night){
+        ctx.fillStyle='#F8E878';ctx.fillRect(x-3,y-16,6,5);
+        ctx.globalAlpha=0.25;ctx.fillRect(x-10,y-20,20,13);
+        ctx.globalAlpha=0.10;ctx.fillRect(x-15,y-24,30,21);ctx.globalAlpha=(alpha!==undefined?alpha:1);
+      }else{ctx.fillStyle='#D8D8B8';ctx.fillRect(x-3,y-16,6,5);}
+      break;
+    case 'snowman':
+      ctx.fillStyle='#FCFCFC';ctx.fillRect(x-8,y-10,16,10);ctx.fillRect(x-5,y-18,10,9);
+      ctx.fillStyle='#000';ctx.fillRect(x-3,y-15,1,1);ctx.fillRect(x+2,y-15,1,1);
+      ctx.fillStyle='#F87800';ctx.fillRect(x-1,y-13,4,1);
+      ctx.fillStyle='#D82800';ctx.fillRect(x-4,y-21,8,3);break;
+    case 'minitree':{
+      ctx.fillStyle='#8A4E22';ctx.fillRect(x-2,y-6,4,6);
+      const tiers=[[5,4],[8,5],[11,6]];let ty=y-6;
+      for(let ti=0;ti<3;ti++){
+        const hw=tiers[ti][0],h=tiers[ti][1];
+        for(let r=0;r<h;r++){const w=Math.max(1,Math.round(hw*(1-r/h)));ctx.fillStyle='#007000';ctx.fillRect(x-w,ty-h+r,w*2,1);}
+        ctx.fillStyle='#F4FBFF';ctx.fillRect(x-hw,ty-h,hw*2,1);
+        ty-=h-1;
+      }
+      const star=['..#..','.###.','#####','.###.','.#.#.'];
+      sprite(d,star,x-2,ty-6,1,{'#':'#F8D800'});
+      const gl=['#F83800','#F8B800','#3CBCFC'];
+      for(let i=0;i<6;i++){ctx.fillStyle=gl[i%3];ctx.fillRect(x-6+(i*5)%13-1,y-12+((i*7)%10),2,2);}
+      break;
+    }
+    case 'deer':
+      ctx.fillStyle='#8A5A2B';ctx.fillRect(x-9,y-12,15,8);ctx.fillRect(x+4,y-18,5,8);ctx.fillRect(x+7,y-22,8,6);
+      ctx.fillRect(x-7,y-4,3,4);ctx.fillRect(x+2,y-4,3,4);ctx.fillRect(x-9,y-6,3,2);
+      ctx.fillStyle='#5C3A18';ctx.fillRect(x+10,y-27,2,6);ctx.fillRect(x+13,y-27,2,6);ctx.fillRect(x+9,y-25,6,1);
+      ctx.fillStyle='#000';ctx.fillRect(x+11,y-20,1,1);
+      ctx.fillStyle='#F8D800';ctx.fillRect(x+13,y-18,2,1);break;
+    case 'sled':
+      ctx.fillStyle='#8A4E22'; ctx.fillRect(x-10,y-6,20,2);
+      ctx.fillStyle='#D82800'; ctx.fillRect(x-10,y-10,20,3); ctx.fillRect(x-9,y-14,16,3);
+      ctx.fillStyle='#F8B800'; ctx.fillRect(x-10,y-7,20,1);
+      ctx.fillStyle='#B8B8B8'; ctx.fillRect(x-11,y-3,2,3); ctx.fillRect(x+9,y-3,2,3);
+      ctx.fillRect(x-11,y-1,22,1);
+      break;
+    case 'giftpile':
+      ctx.fillStyle='#D82800'; ctx.fillRect(x-9,y-8,9,8);
+      ctx.fillStyle='#0078F8'; ctx.fillRect(x+1,y-8,8,8);
+      ctx.fillStyle='#00A800'; ctx.fillRect(x-4,y-14,8,6);
+      ctx.fillStyle='#F8B800'; ctx.fillRect(x-5,y-8,1,8); ctx.fillRect(x+4,y-8,1,8); ctx.fillRect(x-1,y-14,1,6);
+      ctx.fillRect(x-9,y-5,9,1); ctx.fillRect(x+1,y-5,8,1); ctx.fillRect(x-4,y-12,8,1);
+      ctx.fillStyle='#FCFCFC'; ctx.fillRect(x-1,y-16,2,2);
+      break;
+    case 'goldendeer':
+      ctx.fillStyle='#F8D800'; ctx.fillRect(x-9,y-12,15,8); ctx.fillRect(x+4,y-18,5,8); ctx.fillRect(x+7,y-22,8,6);
+      ctx.fillRect(x-7,y-4,3,4); ctx.fillRect(x+2,y-4,3,4); ctx.fillRect(x-9,y-6,3,2);
+      ctx.fillStyle='#B89818'; ctx.fillRect(x+10,y-27,2,6); ctx.fillRect(x+13,y-27,2,6); ctx.fillRect(x+9,y-25,6,1);
+      ctx.fillStyle='#000'; ctx.fillRect(x+11,y-20,1,1);
+      ctx.fillStyle='#FCFC54'; ctx.fillRect(x+13,y-18,2,1);
+      if (night) { ctx.globalAlpha=0.25; ctx.fillStyle='#F8D800'; ctx.fillRect(x-12,y-28,26,32); ctx.globalAlpha=(alpha!==undefined?alpha:1); }
+      break;
+    case 'fountain':
+    case 'goldfountain':{
+      const gold=id==='goldfountain';
+      const stone=gold?'#C8A018':'#9AA0A8',stone2=gold?'#8a7010':'#6E747C',wat=gold?'#F8D800':'#58D8FC';
+      ctx.fillStyle=stone;ctx.fillRect(x-11,y-9,22,9);
+      ctx.fillStyle=stone2;ctx.fillRect(x-11,y-3,22,3);
+      ctx.fillStyle=stone;ctx.fillRect(x-2,y-16,4,8);
+      ctx.fillStyle=wat;ctx.fillRect(x-1,y-25,2,11);ctx.fillRect(x-4,y-21,8,2);ctx.fillRect(x-6,y-18,12,1);
+      if(night&&gold){ctx.globalAlpha=0.2;ctx.fillStyle='#F8D800';ctx.fillRect(x-14,y-28,28,30);ctx.globalAlpha=(alpha!==undefined?alpha:1);}
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+function drawDecor(){
+  if(!state.decor||!state.decor.items||!state.decor.items.length)return;
+  const night=isNight();const now=Date.now();
+  for(const it of state.decor.items){
+    const x=Math.round(it.x*VW),y=Math.round(it.y*VH);
+    drawDecorItem(it.id,x,y,night);
+    if((it.id==='fountain'||it.id==='goldfountain')&&now-decorFxTimer>260&&particles.length<90){
+      decorFxTimer=now;
+      const gold=it.id==='goldfountain';
+      particles.push({x:x+(Math.random()*10-5),y:y-22,vx:Math.random()*1.4-0.7,vy:-1.7-Math.random(),gravity:0.13,life:0.8,color:gold?'#F8D800':'#58D8FC',size:2});
+    }
+    if(it.id==='lamp'&&night&&Math.random()<0.035&&particles.length<90){
+      particles.push({x:x+(Math.random()*40-20),y:y-16+(Math.random()*20-10),vx:Math.random()*0.6-0.3,vy:Math.random()*0.5-0.25,life:1.3,color:'#F8E878',size:1});
+    }
+  }
+}
+
+function drawDecorGhost(){
+  if(!decorPlacing)return;
+  const x=Math.round(decorGhost.fx*VW),y=Math.round(decorGhost.fy*VH);
+  drawDecorItem(decorPlacing.id,x,y,isNight(),0.55);
+  ctx.globalAlpha=0.6;
+  ctx.fillStyle=decorGhost.valid?'#00FF00':'#FF0000';
+  ctx.fillRect(x-13,y+1,26,2);
+  ctx.globalAlpha=1;
+}
+
+function decorValidPos(fx,fy){
+  const vx=fx*VW,vy=fy*VH;
+  const hw=(decorPlacing?(DECOR_HW[decorPlacing.id]||10):10);
+  const top=24;
+  for(const l of plotLayout){
+    if(vx+hw>l.x-1&&vx-hw<l.x+l.w+1&&vy>l.y-top&&vy<l.y+l.h+2)return false;
+  }
+  if(vy<VH*0.455||vy>VH*0.985||vx<hw+3||vx>VW-hw-3)return false;
+  if(isXmasTime()&&vx<VW*0.28&&vy<VH*0.62)return false;
+  return true;
+}
+
+function updateGhost(cx,cy){
+  const rect=document.getElementById('game-area').getBoundingClientRect();
+  const vx=(cx-rect.left)/rect.width*VW;
+  const vy=(cy-rect.top)/rect.height*VH;
+  const sx=Math.round(vx/8)*8,sy=Math.round(vy/8)*8;
+  decorGhost.fx=sx/VW;decorGhost.fy=sy/VH;
+  decorGhost.valid=decorValidPos(decorGhost.fx,decorGhost.fy);
+}
+
+function showDecorCancel(show){
+  let el=document.getElementById('decorCancel');
+  if(!el){
+    el=document.createElement('div');
+    el.id='decorCancel';
+    el.style.cssText='position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#D82800;border:3px solid #FCFCFC;padding:10px 18px;font-size:10px;font-weight:bold;z-index:60;display:none;font-family:monospace;box-shadow:3px 3px 0 #000;color:#FCFCFC;cursor:pointer';
+    el.textContent='❌ ОТМЕНА';
+    el.onclick=()=>{decorPlacing=null;showDecorCancel(false);};
+    document.body.appendChild(el);
+  }
+  el.style.display=show?'block':'none';
+}
+
+function startDecorPlacement(id,index){
+  if(state.decor.items.length>=DECOR_MAX&&(index===undefined||index<0)){toast('Сад заполнен: '+DECOR_MAX+'/'+DECOR_MAX);return;}
+  decorPlacing={id,index:(index===undefined?-1:index)};
+  const it=index>=0?state.decor.items[index]:null;
+  decorGhost.fx=it?it.x:0.5;decorGhost.fy=it?it.y:0.86;
+  decorGhost.valid=decorValidPos(decorGhost.fx,decorGhost.fy);
+  menuYield = false;
+  closeModal('shopModal');closeModal('decorMenuModal');
+  showDecorCancel(true);
+  toast('🎀 Веди пальцем — отпусти, чтобы установить');
+  sfx('plant');
+}
+
+function confirmDecorPlacement(){
+  if(!decorPlacing)return;
+  if(!decorGhost.valid){
+    toast('❌ Тут нельзя поставить');sfx('error');
+    decorPlacing=null;showDecorCancel(false);return;
+  }
+  const p=decorPlacing;
+  if(p.index>=0){
+    state.decor.items[p.index].x=decorGhost.fx;
+    state.decor.items[p.index].y=decorGhost.fy;
+    toast('🎀 Перемещено!');
+  }else{
+    state.decor.items.push({id:p.id,x:decorGhost.fx,y:decorGhost.fy});
+    const oi=state.decor.owned.indexOf(p.id);
+    if(oi>=0)state.decor.owned.splice(oi,1);
+    state.stats.decorPlaced=(state.stats.decorPlaced||0)+1;
+    toast('🎀 '+DECOR[p.id].name+' установлен!');
+  }
+  decorPlacing=null;showDecorCancel(false);
+  sfx('levelup');vibrate([20,40,20]);
+  checkAchievements();save();
+}
+
+function openDecorMenu(index){
+  const it=state.decor.items[index];
+  const D=DECOR[it.id];if(!D)return;
+  let m=document.getElementById('decorMenuModal');
+  if(!m){
+    m=document.createElement('div');m.id='decorMenuModal';m.className='modal';
+    m.innerHTML='<div class="modal-content" style="max-width:320px">'
+      +'<h2 id="dmTitle"></h2>'
+      +'<button class="claim-all-btn" id="dmMove">↔️ ПЕРЕМЕСТИТЬ</button>'
+      +'<button class="close-btn" id="dmRemove">🗑 УБРАТЬ В ИНВЕНТАРЬ</button>'
+      +'<button class="close-btn" style="background:#3C3C3C" onclick="closeModal(\'decorMenuModal\')">ОТМЕНА</button></div>';
+    document.body.appendChild(m);
+  }
+  document.getElementById('dmTitle').textContent=D.icon+' '+D.name;
+  document.getElementById('dmMove').onclick=()=>startDecorPlacement(it.id,index);
+  document.getElementById('dmRemove').onclick=()=>{
+    state.decor.owned.push(it.id);
+    state.decor.items.splice(index,1);
+    toast('В инвентаре: '+D.name);
+    closeModal('decorMenuModal');save();
+  };
+  m.classList.add('active');
+}
+
+let shopTab='plants';
+function setShopTab(t){
+  shopTab=t;
+  syncShopTabs();
+  if(t==='plants')renderShopPlants();else if(t==='skins')renderShopSkins();else renderShopDecor();
+}
+function syncShopTabs(){
+  const p=document.getElementById('shopTabPlants'),dc=document.getElementById('shopTabDecor');
+  if(p)p.classList.toggle('active',shopTab==='plants');
+  if(dc)dc.classList.toggle('active',shopTab==='decor');
+  const sk=document.getElementById('shopTabSkins');
+  if(sk)sk.classList.toggle('active',shopTab==='skins');
+}
+function renderShopDecor(){
+  syncShopTabs();
+  const list=document.getElementById('shopList');list.innerHTML='';
+  const hdr=document.createElement('div');
+  hdr.className='shop-section';
+  hdr.innerHTML='🎀 ДЕКОР САДА <span class="shop-section-sub">размещено '+(state.decor?state.decor.items.length:0)+'/'+DECOR_MAX+'</span>';
+  list.appendChild(hdr);
+  Object.keys(DECOR).forEach(id=>{
+    const D=DECOR[id];
+    if(D.stars||D.event)return;
+    const ownedCount=state.decor.owned.filter(x=>x===id).length;
+    const placedCount=state.decor.items.filter(it=>it.id===id).length;
+    const total=ownedCount+placedCount;
+    const inInv=ownedCount>0;
+    const full=state.decor.items.length>=DECOR_MAX;
+    const canAfford=state.coins>=D.price;
+    const winterLocked=D.winter&&!isXmasTime();
+    const div=document.createElement('div');
+    div.className='shop-item consumable';
+    let btn;
+    if(winterLocked)btn='<button disabled>❄️ ЗИМОЙ</button>';
+    else if(inInv)btn='<button '+(full?'disabled':'')+'>'+(full?'САД ПОЛОН':'РАЗМЕСТИТЬ')+'</button>';
+    else btn='<button '+(canAfford?'':'disabled')+'>КУПИТЬ</button>';
+    div.innerHTML='<span class="emoji">'+D.icon+'</span><div class="info"><div class="name">'+D.name+' <span class="lvl-pill">'+(total>0?'×'+total:'')+'</span></div><div class="price">'+D.price.toLocaleString('ru-RU')+'💰</div><div class="sub">'+D.desc+'</div></div>'+btn;
+    const b=div.querySelector('button');
+    if(!winterLocked)b.onclick=()=>{
+      if(inInv){
+        if(!full)startDecorPlacement(id);
+        else toast('Сад заполнен ('+DECOR_MAX+'/'+DECOR_MAX+')');
+      }else if(canAfford){
+        state.coins-=D.price;
+        state.decor.owned.push(id);
+        toast('Куплено: '+D.name+'! Теперь размести 🎀');
+        sfx('buy');updateHUD();save();
+        if(!full)startDecorPlacement(id);else renderShopDecor();
+      }
+    };
+    list.appendChild(div);
+  });
+  const hint=document.createElement('div');
+  hint.className='shop-item';
+  hint.style.fontSize='6px';hint.style.lineHeight='1.6';
+  hint.innerHTML='<div class="sub">💡 Тапни размещённый предмет в саду — переместить или убрать. Лимит '+DECOR_MAX+' предметов.</div>';
+  list.appendChild(hint);
+  document.getElementById('shopModal').classList.add('active');
+}
+
 const ACHIEVEMENTS = [
   {id:'firstHarvest',name:'Первый урожай',desc:'1 растение',icon:'🌱',target:1,type:'harvest',reward:50},
   {id:'tenHarvest',name:'Опытный',desc:'10 растений',icon:'🌿',target:10,type:'harvest',reward:200},
@@ -686,7 +1085,13 @@ const ACHIEVEMENTS = [
   {id:'gh5',name:'Тепличник',desc:'Теплица 5 ур.',icon:'🪴',target:5,type:'gh',reward:10000},
   {id:'cosmic3',name:'Вселенная',desc:'3 космических растения',icon:'🌌',target:3,type:'cosmic',reward:50000},
   {id:'refs1',name:'Наставник',desc:'Пригласи 1 друга',icon:'🤝',target:1,type:'refs',reward:500},
-  {id:'refs10',name:'Социальный садовод',desc:'10 друзей в саду',icon:'👥',target:10,type:'refs',reward:5000}];
+  {id:'refs10',name:'Социальный садовод',desc:'10 друзей в саду',icon:'👥',target:10,type:'refs',reward:5000},  {id:'decor5',name:'Дизайнер',desc:'Размести 5 декораций',icon:'🎀',target:5,type:'decorPlaced',reward:1000},
+  {id:'decor12',name:'Уютный сад',desc:'12 декораций в саду',icon:'🏡',target:12,type:'decorPlaced',reward:5000},
+  {id:'skin_first',name:'Новая кровь',desc:'Купи первый облик грядок',icon:'🧱',target:2,type:'skinsOwned',reward:500},
+  {id:'skin_all',name:'Коллекционер',desc:'Владей всеми обликами',icon:'🏆',target:5,type:'skinsOwned',reward:10000},
+  {id:'ny_postman',name:'Почтальон',desc:'Поймай 10 подарков снежной почты',icon:'🎁',target:10,type:'nyGifts',reward:500},
+  {id:'ny_baron',name:'Снеговик-барон',desc:'Собери 500 снежинок за ивент',icon:'❄️',target:500,type:'nySnow',reward:2500}
+];
 const DAILY_POOL = [
   {icon:'💰',reward:100},{icon:'💰',reward:250},{icon:'💎',reward:500},{icon:'💰',reward:800},
   {icon:'💎',reward:1200},{icon:'🎁',reward:2000},{icon:'🏆',reward:5000},{icon:'💰',reward:300},
@@ -758,7 +1163,12 @@ const PREMIUM_ITEMS = [
   {id:'rain', icon:'🌧️', name:'Волшебный дождь', price:25, desc:'Всё посаженное сразу поспевает', consumable:true},
   {id:'pet_gold', icon:'🐉', name:'Золотой дракон', price:35, desc:'Эксклюзивный питомец: собирает 2 и поливает 2!', pet:'golddragon', badge:'ВЫГОДА'},
   {id:'stars2', icon:'⭐', name:'+2 престиж-звезды', price:39, desc:'Редкая валюта для Звёздного магазина', consumable:true},
-  {id:'pet_rainbow', icon:'🌈', name:'Радужный дракон', price:99, desc:'Самый сильный питомец игры: собирает 3 и поливает 3!', pet:'rainbowdragon', badge:'ТОП'}];
+  {id:'pet_rainbow', icon:'🌈', name:'Радужный дракон', price:99, desc:'Самый сильный питомец игры: собирает 3 и поливает 3!', pet:'rainbowdragon', badge:'ТОП'},
+  {id:'decor_deer', icon:'🦌', name:'Олень', price:19, desc:'Эксклюзивный декор для сада!', decor:'deer'},
+  {id:'decor_goldfountain', icon:'✨', name:'Золотой фонтан', price:49, desc:'Легендарный декор: золотые брызги!', decor:'goldfountain'},
+  {id:'skin_gold', icon:'🏆', name:'Золотые грядки', price:49, desc:'Легендарный облик: золотые грядки с искрами!', plotskin:'gold'},
+  {id:'snow50', icon:'❄️', name:'+50 снежинок', price:15, desc:'Мешочек снежинок для ивента!', consumable:true},
+  {id:'snowstorm', icon:'🌨️', name:'Снегопад (1 час)', price:19, desc:'Подарки падают вдвое чаще целый час!', consumable:true}];
 const SEASONAL_EVENTS = [
   {id:'gp',name:'Зол.тыква',icon:'🎃✨',plant:'pumpkin',mult:5},
   {id:'rc',name:'Радуж.кристалл',icon:'💎🌈',plant:'crystal',mult:5},
@@ -829,6 +1239,10 @@ function defaultState() {
     obs:{level:0,lastTick:Date.now()},
     obsAccum:0,
     premium:{owned:[],lastChest:0},
+    decor:{owned:[],items:[]},
+    plotSkin:'classic',
+    plotSkinsOwned:['classic'],
+    event:{snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0},
     ads:{watched:0},
     adBoosts:{coinUntil:0,growUntil:0},
     tgTasks:{coins:0,double:0,grow:0,water:0,sub:false,subClicked:false},
@@ -887,7 +1301,9 @@ function load() {
       records:Object.assign(def.records,data.records||{}),
       rewards:Object.assign(def.rewards,data.rewards||{}),
       offline:Object.assign(def.offline,data.offline||{}),
-      timeGuard:Object.assign(def.timeGuard,data.timeGuard||{})
+      timeGuard:Object.assign(def.timeGuard,data.timeGuard||{}),
+      decor:Object.assign({owned:[],items:[]},data.decor||{}),
+      event:Object.assign({snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0},data.event||{})
     });
     if (!Array.isArray(merged.plots) || merged.plots.length !== PLOT_COUNT) {
       merged.plots = Array.from({length:PLOT_COUNT},()=>({seed:null,progress:0,golden:false}));
@@ -1808,22 +2224,23 @@ function drawFence() {
 }
 function drawPlot(l, i) {
   const p = state.plots[i]; if (!p) return;
+  const SK = PLOT_SKINS[state.plotSkin] || PLOT_SKINS.classic;
   const active = i < currentPlotsCount();
   const x = Math.round(l.x), y = Math.round(l.y), w = Math.round(l.w), h = Math.round(l.h);
   ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(x+1,y+h,w,1);
-  ctx.fillStyle = '#3C2000'; ctx.fillRect(x,y,w,h);
-  ctx.fillStyle = '#7C4400'; ctx.fillRect(x,y,w,2);
-  ctx.fillStyle = '#1a0d00'; for (let k = 1; k < 4; k++) ctx.fillRect(x+1,y+Math.round(h*k/4),w-2,1);
-  ctx.fillStyle = '#7C7C7C';
+  ctx.fillStyle = SK.base; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle = SK.top; ctx.fillRect(x,y,w,2);
+  ctx.fillStyle = SK.row; for (let k = 1; k < 4; k++) ctx.fillRect(x+1,y+Math.round(h*k/4),w-2,1);
+  ctx.fillStyle = SK.pebble;
   const seed = i*13;
   for (let k = 0; k < 3; k++) {
     const rx = x+2+((seed+k*7)%Math.max(1,w-4));
     const ry = y+2+((seed+k*11)%Math.max(1,h-4));
     ctx.fillRect(rx,ry,2,1);
   }
-  ctx.fillStyle = '#58D854';
+  ctx.fillStyle = SK.tuft;
   for (let k = 0; k < 3; k++) { const tx = x+1+((seed+k*5)%Math.max(1,w-2)); ctx.fillRect(tx,y-1,1,1); }
-  if (currentSeason().id === 'winter' || (state.activeSkin === 'winter' || state.activeSkin === 'frostnight')) {
+  if (SK.snow || currentSeason().id === 'winter' || (state.activeSkin === 'winter' || state.activeSkin === 'frostnight')) {
     ctx.fillStyle = '#FCFCFC';
     ctx.fillRect(x, y, w, 2);
     ctx.fillRect(x+2, y+2, Math.max(1,Math.round(w*0.3)), 1);
@@ -2007,9 +2424,10 @@ function drawXmasTree() {
   // --- УР.4: большая звезда со свечением ---
   if (lvl >= 4) {
     const sy = gy - 38;
-    ctx.fillStyle = 'rgba(248,216,0,0.30)';
+    const _ruby = state.xmasTree && state.xmasTree.cosmetics && state.xmasTree.cosmetics.includes('ruby');
+    ctx.fillStyle = _ruby ? 'rgba(248,56,56,0.35)' : 'rgba(248,216,0,0.30)';
     ctx.fillRect(cx - 4, sy - 4, 9, 9);
-    ctx.fillStyle = '#F8D800';
+    ctx.fillStyle = _ruby ? '#F83800' : '#F8D800';
     const star = ['..#..', '.###.', '#####', '.###.', '.#.#.'];
     for (let ry = 0; ry < star.length; ry++) {
       for (let rx = 0; rx < star[ry].length; rx++) {
@@ -2023,13 +2441,14 @@ function drawXmasTree() {
     // мягкое волшебное свечение вокруг ёлки
     ctx.fillStyle = 'rgba(248,216,0,0.08)';
     ctx.fillRect(cx - 17, gy - 40, 34, 48);
+    const _aurora = state.xmasTree && state.xmasTree.cosmetics && state.xmasTree.cosmetics.includes('aurora');
     const cols = ['#F83800', '#F8B800', '#3CBCFC', '#FCFCFC', '#F878F8'];
     for (let i = 0; i <= 15; i++) {
       const x = cx - 14 + i * 2;
       const t = i / 15;
       const y = Math.round(gy - 6 - (1 - t) * 15 - Math.sin(i * 0.9 + now / 400) * 1.5);
       ctx.globalAlpha = 0.55 + 0.45 * Math.sin(now / 240 + i * 1.9);
-      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillStyle = _aurora ? 'hsl(' + ((now/12 + i*28) % 360) + ', 85%, 60%)' : cols[i % cols.length];
       ctx.fillRect(x, y, 1, 2);
     }
     ctx.globalAlpha = 1;
@@ -2046,6 +2465,10 @@ function render() {
       drawBackground(); drawFence();
       for (let i = 0; i < plotLayout.length; i++) drawPlot(plotLayout[i], i);
       drawXmasTree();
+      drawDecor();
+      drawDecorGhost();
+      plotSkinFx();
+      drawGifts();
       drawPetSprites();
       updateParticles(); updateAtmosphere();
       mainCtx.clearRect(0,0,W,H);
@@ -2845,6 +3268,20 @@ function handlePointer(cx, cy) {
   const rect = ga.getBoundingClientRect();
   const vx = (cx - rect.left) / rect.width * VW;
   const vy = (cy - rect.top) / rect.height * VH;
+  if (decorPlacing) return -1;
+  if (state.decor && state.decor.items && state.decor.items.length) {
+    for (let di = state.decor.items.length-1; di >= 0; di--) {
+      const dit = state.decor.items[di];
+      if (Math.abs(vx - dit.x*VW) < 16 && Math.abs(vy - dit.y*VH) < 18) { openDecorMenu(di); return -1; }
+    }
+  }
+  if (nyEventActive() && nyGifts.length) {
+    for (let gi = nyGifts.length-1; gi >= 0; gi--) {
+      const g = nyGifts[gi];
+      const gxx = g.x*VW + Math.sin(Date.now()/450 + g.phase)*3;
+      if (Math.abs(vx - gxx) < 17 && Math.abs(vy - g.y) < 17) { catchGift(gi); return -1; }
+    }
+  }
   if (state.bossActive && vy >= 15 && vy <= 23) { waterBoss(); sfx('water'); vibrate(5); return -1; }
   if (isXmasTime()) {
     const tX = Math.round(VW*0.12), tY = Math.round(VH*0.42);
@@ -2887,6 +3324,13 @@ function harvestAll() {
   if (n > 0) { toast(`🌾 ${n} ГРЯДОК: +${total.toLocaleString('ru-RU')}`); sfx('reward'); vibrate([20, 40, 20]); }
 }
 canvas.addEventListener('touchstart', e => { e.preventDefault(); initAudio(); const t = e.changedTouches[0]; startHold(handlePointer(t.clientX, t.clientY)); }, {passive:false});
+canvas.addEventListener('touchmove', e => {
+  if (decorPlacing) { e.preventDefault(); const t = e.changedTouches[0]; updateGhost(t.clientX, t.clientY); }
+}, {passive:false});
+canvas.addEventListener('touchend', () => { if (decorPlacing) confirmDecorPlacement(); });
+canvas.addEventListener('touchcancel', () => { if (decorPlacing) { decorPlacing = null; showDecorCancel(false); } });
+canvas.addEventListener('mousemove', e => { if (decorPlacing) updateGhost(e.clientX, e.clientY); });
+canvas.addEventListener('mouseup', () => { if (decorPlacing) confirmDecorPlacement(); });
 canvas.addEventListener('mousedown', e => { initAudio(); startHold(handlePointer(e.clientX, e.clientY)); });
 ['touchend','touchcancel','mouseup','mouseleave'].forEach(ev => canvas.addEventListener(ev, stopHold));
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -3434,6 +3878,9 @@ document.getElementById('renameSaveBtn').onclick = () => {
 
 // ============= МАГАЗИН =============
 function openShop() {
+  if (shopTab === 'plants') renderShopPlants(); else if (shopTab === 'skins') renderShopSkins(); else renderShopDecor();
+}
+function renderShopPlants() {
   const list = document.getElementById('shopList'); list.innerHTML = '';
   Object.values(PLANTS).forEach(p => {
     if (p.special) return;
@@ -3471,6 +3918,201 @@ function openShop() {
   });
   document.getElementById('shopModal').classList.add('active');
 }
+
+// ===================== НОВОГОДНИЙ ИВЕНТ «СНЕЖНАЯ ПОЧТА» (v51.28) =====================
+const NY_GIFT_TYPES = [
+  {w: 82, snow: 2,  box: '#D82800', chute: '#D82800'},   // обычный
+  {w: 13, snow: 5,  box: '#F8B800', chute: '#F8B800'},   // золотой
+  {w: 5,  snow: 15, box: '#6844FC', chute: '#F8D800'}    // королевский
+];
+let nyGifts = [];
+
+function nyEventActive() {
+  const d = new Date();
+  return (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 7);
+}
+function nySnowMult() {
+  const d = new Date();
+  return (d.getMonth() === 11 && (d.getDate() === 25 || d.getDate() === 31)) ? 3 : 1;
+}
+
+function updateEventHud() {
+  const el = document.getElementById('eventSnow');
+  if (!el) return;
+  if (!nyEventActive()) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.textContent = '❄ ' + state.event.snow;
+  el.classList.toggle('pulse', nyGifts.length > 0);
+  const ns2 = document.getElementById('menuNySnow');
+  if (ns2) ns2.textContent = '❄' + state.event.snow;
+  const nyBtn2 = document.getElementById('menuNyBtn');
+  if (nyBtn2) nyBtn2.style.display = nyEventActive() ? 'flex' : 'none';
+}
+
+function spawnGift() {
+  let r = Math.random() * 100, acc = 0, type = 0;
+  for (let i = 0; i < NY_GIFT_TYPES.length; i++) { acc += NY_GIFT_TYPES[i].w; if (r <= acc) { type = i; break; } }
+  nyGifts.push({ x: 0.15 + Math.random()*0.7, y: -14, type, phase: Math.random()*6.28 });
+  showEventBanner('🎁 В САДУ ПОДАРОК! Лови, пока не растаял!');
+  updateEventHud();
+}
+
+function eventTick() {
+  if (!state.event) return;
+  if (!nyEventActive()) {
+    if (state.event.snow > 0) {
+      state.event.snow = 0;
+      nyGifts = [];
+      toast('🎄 Ивент завершён! Непотраченные ❄ растаяли');
+      save(); updateEventHud();
+    }
+    return;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.event.lastDay !== today) {
+    const firstLogin = state.event.lastDay !== '';
+    state.event.lastDay = today;
+    state.event.giftsToday = 0;
+    if (firstLogin) {
+      state.event.snow += 10;
+      setTimeout(() => toast('📅 Ежедневный бонус: +10 ❄'), 1500);
+    }
+    save();
+  }
+  if (nyGifts.length < 2 && Date.now() > (state.event.nextAt || 0)) {
+    spawnGift();
+    const _storm = (state.event.stormUntil || 0) > Date.now();
+    state.event.nextAt = Date.now() + (_storm ? 60000 : 120000) + Math.random() * (_storm ? 60000 : 120000);
+    save();
+  }
+  updateEventHud();
+}
+
+function catchGift(gi) {
+  const g = nyGifts[gi];
+  nyGifts.splice(gi, 1);
+  const T = NY_GIFT_TYPES[g.type];
+  const mult = nySnowMult();
+  const gain = T.snow * mult;
+  state.event.snow += gain;
+  state.event.collected += gain;
+  state.event.giftsToday++;
+  state.event.caughtTotal = (state.event.caughtTotal || 0) + 1;
+  const gx = g.x*VW;
+  for (let k = 0; k < 10; k++) {
+    particles.push({x: gx+(Math.random()*16-8), y: g.y+(Math.random()*10-5), vx: Math.random()*2-1, vy: -1-Math.random()*1.5, gravity: 0.08, life: 0.7+Math.random()*0.4, color: ['#FCFCFC','#F8D800','#D82800','#58D8FC'][k%4], size: 1+Math.floor(Math.random()*2)});
+  }
+  toast(mult > 1 ? `🎁 +${gain} ❄ (x3 день!)` : `🎁 +${gain} ❄`);
+  sfx('reward'); vibrate([20, 40, 20]);
+  updateEventHud(); save();
+  checkAchievements();
+}
+
+function drawGifts() {
+  if (!nyEventActive() || !nyGifts.length) return;
+  const now = Date.now();
+  const landY = VH*0.86;
+  for (let i = nyGifts.length-1; i >= 0; i--) {
+    const g = nyGifts[i];
+    g.y += VH*0.0011;
+    if (g.y > landY) { nyGifts.splice(i, 1); updateEventHud(); continue; }
+    const x = Math.round(g.x*VW + Math.sin(now/450 + g.phase)*3);
+    const y = Math.round(g.y);
+    const T = NY_GIFT_TYPES[g.type];
+    const prog = Math.min(1, g.y/landY);
+    ctx.globalAlpha = 0.12 + prog*0.2;
+    ctx.fillStyle = '#000';
+    const sw = Math.round(6 + prog*12);
+    ctx.fillRect(x - (sw>>1), Math.round(landY), sw, 2);
+    ctx.globalAlpha = 1;
+    if (g.type === 1 || g.type === 2) {
+      ctx.globalAlpha = 0.3 + Math.sin(now/200)*0.15;
+      ctx.fillStyle = '#F8D800';
+      ctx.fillRect(x-11, y-20, 22, 22);
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = T.chute;
+    ctx.fillRect(x-8, y-16, 16, 3);
+    ctx.fillRect(x-6, y-19, 12, 3);
+    ctx.fillRect(x-3, y-22, 6, 3);
+    ctx.fillStyle = '#7C7C7C';
+    ctx.fillRect(x-5, y-13, 1, 4); ctx.fillRect(x+4, y-13, 1, 4);
+    ctx.fillStyle = T.box;
+    ctx.fillRect(x-5, y-9, 10, 8);
+    ctx.fillStyle = '#F8B800';
+    ctx.fillRect(x-1, y-9, 2, 8);
+    ctx.fillRect(x-5, y-6, 10, 1);
+  }
+}
+
+// ===================== МАГАЗИН ИВЕНТА =====================
+const NY_SHOP = [
+  {id:'frost',   icon:'❄️', name:'Морозные грядки',            cost:300, desc:'Облик: снежные шапки круглый год'},
+  {id:'sled',    icon:'🛷', name:'Санки',                      cost:120, decor:true, desc:'Декор: зимние санки'},
+  {id:'giftpile',icon:'🎁', name:'Куча подарков',              cost:80,  decor:true, desc:'Декор: горы подарков!'},
+  {id:'aurora',  icon:'🌌', name:'Гирлянда «Северное сияние»', cost:150, cosmetic:'aurora', desc:'Ёлка: переливающаяся гирлянда'},
+  {id:'ruby',    icon:'💎', name:'Рубиновая звезда',           cost:200, cosmetic:'ruby', desc:'Ёлка: рубиновая верхушка'},
+  {id:'goldendeer', icon:'🦌', name:'Золотой олень',           cost:250, decor:true, desc:'Декор: легендарная статуэтка'}
+];
+
+function openEventShop() {
+  if (!nyEventActive()) { toast('🎄 Ивент завершён — до следующего года!'); return; }
+  let m = document.getElementById('nyShopModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'nyShopModal'; m.className = 'modal';
+    m.innerHTML = '<div class="modal-content" style="border-color:#3CBCFC;background:linear-gradient(180deg,#0a1c2e 0%,#000 80%)">'
+      + '<h2 style="color:#A4E4FC">🎄 МАГАЗИН ИВЕНТА</h2>'
+      + '<div class="stars-balance" style="border-color:#3CBCFC;color:#A4E4FC;text-shadow:0 0 8px rgba(60,188,252,.6)">❄ <b id="nySnowView">0</b><span class="stars-balance-sub">снежинки · до 7 января</span></div>'
+      + '<div id="nyShopList"></div>'
+      + '<button class="close-btn" onclick="closeModal(\'nyShopModal\')">ЗАКРЫТЬ</button></div>';
+    document.body.appendChild(m);
+  }
+  renderNyShop();
+  m.classList.add('active');
+}
+
+function renderNyShop() {
+  const sv = document.getElementById('nySnowView');
+  if (sv) sv.textContent = state.event.snow;
+  const list = document.getElementById('nyShopList'); list.innerHTML = '';
+  NY_SHOP.forEach(it => {
+    const owned = !!state.event.shop[it.id];
+    const can = state.event.snow >= it.cost;
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (it.id === 'goldendeer' || it.id === 'ruby' ? ' legendary' : it.id === 'aurora' || it.id === 'frost' ? ' epic' : '');
+    div.innerHTML = '<span class="emoji">' + it.icon + '</span><div class="info"><div class="name">' + it.name + ' ' + (owned ? '<span class="owned-pill">✓ КУПЛЕНО</span>' : '') + '</div><div class="price">' + it.cost + ' ❄</div><div class="sub">' + it.desc + '</div></div><button ' + (owned || !can ? 'disabled' : '') + '>' + (owned ? '✓' : 'ОБМЕНЯТЬ') + '</button>';
+    if (!owned) div.querySelector('button').onclick = () => buyNyItem(it);
+    list.appendChild(div);
+  });
+  const hint = document.createElement('div');
+  hint.className = 'shop-item'; hint.style.fontSize = '6px';
+  hint.innerHTML = '<div class="sub">💡 Лови подарки в саду — падают каждые 2–4 минуты. После 7 января ❄ сгорят.</div>';
+  list.appendChild(hint);
+}
+
+function buyNyItem(it) {
+  if (state.event.snow < it.cost || state.event.shop[it.id]) return;
+  state.event.snow -= it.cost;
+  state.event.shop[it.id] = true;
+  if (it.id === 'frost') {
+    if (!state.plotSkinsOwned.includes('frost')) state.plotSkinsOwned.push('frost');
+    state.plotSkin = 'frost';
+    toast('❄️ Облик «Морозные» применён! Грядки в снегу');
+  } else if (it.decor) {
+    state.decor.owned.push(it.id);
+    toast('🎀 ' + DECOR[it.id].name + ' — в инвентаре!');
+  } else if (it.cosmetic) {
+    state.xmasTree.cosmetics = state.xmasTree.cosmetics || [];
+    if (!state.xmasTree.cosmetics.includes(it.cosmetic)) state.xmasTree.cosmetics.push(it.cosmetic);
+    toast('🎄 Украшение ёлки: ' + it.name + '!');
+  }
+  sfx('levelup'); vibrate([30, 60, 30]);
+  checkAchievements(); save();
+  renderNyShop();
+  if (it.decor) {
+    setTimeout(() => { menuYield = false; closeModal('nyShopModal'); startDecorPlacement(it.id); }, 600);
+  }
+}
 function upgradePrice(key, level) { return Math.round(UPGRADES[key].basePrice * Math.pow(UPGRADES[key].mult, level)); }
 const AD_REWARDS = [
   {id:'coins', icon:'💰', name:'Мешок монет', desc:'+150 × твой уровень монет сразу'},
@@ -3480,7 +4122,7 @@ const AD_REWARDS = [
 ];
 const TG_CHANNEL_URL = 'https://t.me/gamehistoryP'; // канал разработчика
 const TG_SHOP_API = 'https://nameless-sea-04b9.historygame13.workers.dev'; // магазин звёзд
-const TG_STARS = {tree:199, clover:149, unicorn:299, map:249, rainbow:99, coins_s:10, rain:19, stars2:29, pet_gold:25, pet_rainbow:75};
+const TG_STARS = {tree:199, clover:149, unicorn:299, map:249, rainbow:99, coins_s:10, rain:19, stars2:29, pet_gold:25, pet_rainbow:75, decor_deer:19, decor_goldfountain:49, skin_gold:49, snow50:15, snowstorm:19};
 const REF_TIERS = [
   {t:1, coins:500, label:'500 монет'},
   {t:3, coins:2500, label:'2 500 монет'},
@@ -3588,6 +4230,9 @@ function tgGrantSilent(id) {
   state.premium.owned.push(id);
   if (id === 'unicorn' && !state.ownedPets.includes('unicorn')) state.ownedPets.push('unicorn');
   if (id === 'pet_gold' && !state.ownedPets.includes('golddragon')) { state.ownedPets.push('golddragon'); state.activePet = 'golddragon'; }
+  if (id === 'decor_deer' && !state.decor.owned.includes('deer')) state.decor.owned.push('deer');
+  if (id === 'decor_goldfountain' && !state.decor.owned.includes('goldfountain')) state.decor.owned.push('goldfountain');
+  if (id === 'skin_gold' && !state.plotSkinsOwned.includes('gold')) state.plotSkinsOwned.push('gold');
   if (id === 'pet_rainbow' && !state.ownedPets.includes('rainbowdragon')) { state.ownedPets.push('rainbowdragon'); state.activePet = 'rainbowdragon'; }
   if (id === 'rainbow') {
     if (!state.ownedSkins.includes('rainbow')) state.ownedSkins.push('rainbow');
@@ -3730,6 +4375,8 @@ function buyPremium(id) {
   const _it = PREMIUM_ITEMS.find(x => x.id === id);
   if (_it && !_it.consumable && state.premium.owned.includes(id)) { toast('Уже куплено ✓'); return; }
   if (_it && _it.pet && state.ownedPets.includes(_it.pet)) { toast('Уже в коллекции ✓'); return; }
+  if (_it && _it.decor && state.decor.owned.includes(_it.decor)) { toast('Уже в коллекции ✓'); return; }
+  if (_it && _it.plotskin && state.plotSkinsOwned.includes(_it.plotskin)) { toast('Уже в коллекции ✓'); return; }
   if (tgWebApp) { tgBuy(id); return; }
   if (window.WebToApk && typeof window.WebToApk.purchase === 'function') {
     try { window.WebToApk.purchase(id); toast('Оплата...'); }
@@ -3747,6 +4394,27 @@ function buyPremium(id) {
 }
 function onPremiumPurchased(id) {
   const _pit = PREMIUM_ITEMS.find(x => x.id === id);
+  if (_pit && _pit.plotskin) {
+    if (!state.plotSkinsOwned.includes(_pit.plotskin)) {
+      state.plotSkinsOwned.push(_pit.plotskin);
+      state.plotSkin = _pit.plotskin;
+      toast('🧱 ' + SKINS_META[_pit.plotskin].name + ' облик применён!');
+      sfx('levelup'); vibrate([30, 60, 30]);
+      checkAchievements(); save();
+    }
+    if (document.getElementById('premiumModal').classList.contains('active')) openPremium();
+    return;
+  }
+  if (_pit && _pit.decor) {
+    if (!state.decor.owned.includes(_pit.decor)) {
+      state.decor.owned.push(_pit.decor);
+      toast('🎀 ' + DECOR[_pit.decor].name + ' — в инвентаре декора! Магазин → ДЕКОР');
+      sfx('levelup'); vibrate([30, 60, 30, 60, 30]);
+      save();
+    }
+    if (document.getElementById('premiumModal').classList.contains('active')) openPremium();
+    return;
+  }
   if (_pit && _pit.pet) {
     if (!state.ownedPets.includes(_pit.pet)) {
       state.ownedPets.push(_pit.pet);
@@ -3766,6 +4434,8 @@ function onPremiumPurchased(id) {
     else if (id === 'chest_big') { state.coins += 100000; state.stats.totalEarned += 100000; state.stats.weeklyEarned += 100000; msg = '+100 000 монет!'; }
     else if (id === 'stars2') { state.prestigeStars += 2; msg = '+2 престиж-звезды!'; }
     else if (id === 'rain') { let n = 0; for (let i = 0; i < state.plots.length; i++) { const pl = state.plots[i]; if (pl && pl.seed && pl.progress < 100) { pl.progress = 100; n++; } } msg = n > 0 ? ('🌧️ Поспело грядок: ' + n) : '🌧️ Грядки пусты'; }
+    else if (id === 'snow50') { if (nyEventActive()) { state.event.snow += 50; msg = '+50 ❄!'; } else msg = 'Ивент не активен'; }
+    else if (id === 'snowstorm') { if (nyEventActive()) { state.event.stormUntil = Date.now() + 3600000; msg = '🌨️ Снегопад на час!'; } else msg = 'Ивент не активен'; }
     toast('✅ ' + msg);
     sfx('levelup'); vibrate([30, 60, 30, 60, 30]);
     checkAchievements(); updateHUD(); save();
@@ -4521,6 +5191,10 @@ function checkAchievements() {
     else if (a.type === 'prestige') value = state.prestige;
     else if (a.type === 'bug') value = state.stats.bugsCaught || 0;
     else if (a.type === 'xmas') value = new Date().getMonth() === 11 ? 1 : 0;
+    else if (a.type === 'decorPlaced') value = state.stats.decorPlaced || 0;
+    else if (a.type === 'skinsOwned') value = state.plotSkinsOwned.length;
+    else if (a.type === 'nyGifts') value = state.event.caughtTotal || 0;
+    else if (a.type === 'nySnow') value = state.event.collected || 0;
     else if (a.type === 'gh') value = state.greenhouse ? state.greenhouse.level : 0;
     else if (a.type === 'cosmic') value = ['meteor','nebula','saturn'].filter(id => state.ownedSeeds.includes(id)).length;
     else if (a.type === 'refs') value = state.refCount || 0;
@@ -4637,12 +5311,32 @@ document.getElementById('doPrestigeBtn').onclick = () => {
   checkAchievements();
   updateHUD(); save(); closeModal('prestigeModal');
 };
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  if (menuYield && !document.querySelector('.modal.active')) {
+    menuYield = false;
+    document.getElementById('mainMenu').classList.remove('hidden');
+  }
+}
 document.querySelectorAll('.modal').forEach(m => {
   m.addEventListener('click', e => {
     if (e.target === m && m.id !== 'nameModal') closeModal(m.id);
   });
 });
+let menuYield = false;
+
+// Любая кнопка меню (кроме ИГРАТЬ): открывает окно сразу, меню прячется и вернётся после закрытия
+document.getElementById('mainMenu').addEventListener('click', e => {
+  const b = e.target.closest('.menu-btn');
+  if (!b || b.id === 'menuPlayBtn') return;
+  setTimeout(() => {
+    if (document.querySelector('.modal.active')) {
+      menuYield = true;
+      document.getElementById('mainMenu').classList.add('hidden');
+    }
+  }, 0);
+});
+
 function safeBind(id, fn) {
   const el = document.getElementById(id);
   if (!el) { console.warn('Нет кнопки:', id); return; }
@@ -4666,7 +5360,7 @@ safeBind('saveOpenBtn', openSaveModal);
 safeBind('exportBtn', doExportSave);
 safeBind('importBtn', doImportSave);
 safeBind('harvestAllBtn', harvestAll);
-safeBind('menuXmasBtn', openXmas);
+safeBind('menuXmasBtn', openXmas); safeBind('menuNyBtn', openEventShop);
 safeBind('menuPremiumBtn', openPremium);
 safeBind('menuShareBtn', tgShare);
 safeBind('menuRefBtn', openRef);
@@ -4699,6 +5393,12 @@ function updateMenuStats() {
   if (adBtnTg) adBtnTg.textContent = '🎁 БОНУСЫ';
   const refBtn = document.getElementById('menuRefBtn');
   if (refBtn) refBtn.style.display = tgWebApp ? 'flex' : 'none';
+  const nyBtn = document.getElementById('menuNyBtn');
+  if (nyBtn) {
+    nyBtn.style.display = nyEventActive() ? 'flex' : 'none';
+    const ns = document.getElementById('menuNySnow');
+    if (ns) ns.textContent = nyEventActive() ? '❄' + state.event.snow : '';
+  }
   const xmasBtn = document.getElementById('menuXmasBtn');
   if (xmasBtn) {
     xmasBtn.style.display = xm ? 'flex' : 'none';
@@ -4899,6 +5599,8 @@ window.addEventListener('popstate', () => {
     setInterval(tryRandomEvent, 150000);
     setInterval(trySeasonalEvent, 600000);
     setInterval(trySpawnBoss, 1800000);
+    setInterval(eventTick, 30000);
+    eventTick();
     setInterval(() => { if (Date.now() > npcNext) spawnNpc(); }, 30000);
     setInterval(generateQuests, 3600000);
     setInterval(() => { if (Date.now() - state.stats.weeklyStart > 7 * 86400000) { state.stats.weeklyEarned = 0; state.stats.weeklyStart = Date.now(); } }, 3600000);
