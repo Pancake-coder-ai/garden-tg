@@ -464,7 +464,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.24tg • меню: финальная витрина</div>
+  <div class="menu-version">v51.25tg • воркер: новые товары</div>
 </div>
 
 <div id="toasts"></div>
@@ -3587,6 +3587,8 @@ function tgGrantSilent(id) {
   if (state.premium.owned.includes(id)) return;
   state.premium.owned.push(id);
   if (id === 'unicorn' && !state.ownedPets.includes('unicorn')) state.ownedPets.push('unicorn');
+  if (id === 'pet_gold' && !state.ownedPets.includes('golddragon')) { state.ownedPets.push('golddragon'); state.activePet = 'golddragon'; }
+  if (id === 'pet_rainbow' && !state.ownedPets.includes('rainbowdragon')) { state.ownedPets.push('rainbowdragon'); state.activePet = 'rainbowdragon'; }
   if (id === 'rainbow') {
     if (!state.ownedSkins.includes('rainbow')) state.ownedSkins.push('rainbow');
     state.activeSkin = 'rainbow';
@@ -3618,6 +3620,10 @@ function tgPollPurchase(id) {
       if (j.owned && j.owned.includes(id)) {
         clearInterval(iv);
         onPremiumPurchased(id);
+        const _c = PREMIUM_ITEMS.find(x => x.id === id);
+        if (_c && _c.consumable) {
+          try { fetch(TG_SHOP_API + '/delivered?user_id=' + uid + '&product=' + id); } catch(e) {}
+        }
         if (document.getElementById('premiumModal').classList.contains('active')) openPremium();
       }
     } catch(e) {}
