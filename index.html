@@ -358,7 +358,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
     <button class="tab-btn active" id="tabAll" onclick="switchLbTab('all')">ВСЁ ВРЕМЯ</button>
     <button class="tab-btn" id="tabSeason" onclick="switchLbTab('season')">СЕЗОН</button>
   </div>
-  <div class="week-prize-info">🥇 1 место: +5⭐ +50000💰<br>🥈 2 место: +3⭐ +20000💰<br>🥉 3 место: +1⭐ +5000💰</div>
+  <div class="week-prize-info">В ТВОЕЙ ЛИГЕ:<br>🥇 1 место: +5⭐ +50000💰<br>🥈 2 место: +3⭐ +20000💰<br>🥉 3 место: +1⭐ +5000💰</div>
   <button class="lb-refresh" id="lbRefreshBtn">🔄 ОБНОВИТЬ</button>
   <div id="lbList"></div><button class="close-btn" onclick="closeModal('lbModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="achModal"><div class="modal-content"><h2>🏆 ДОСТИЖЕНИЯ</h2><div id="achList"></div><button class="close-btn" onclick="closeModal('achModal')">ЗАКРЫТЬ</button></div></div>
@@ -3597,14 +3597,25 @@ function renderCloudBox() {
   box.innerHTML = '<div style="text-align:center;font-size:7px;color:#A4E4FC;line-height:1.6;margin-bottom:5px">☁️ ОБЛАКО • <b style="color:#F8B800">' + state.playerName + '</b> • 🔑 PIN: ' + (state.cloudPin || '—') + '<br>Последняя синхронизация: ' + synced + '</div>'
     + '<button class="claim-all-btn" id="cloudPushBtn" style="margin-top:2px">⬆️ СОХРАНИТЬ В ОБЛАКО</button>'
     + '<button class="close-btn" id="cloudPullBtn" style="background:#0078F8;margin-top:5px">⬇️ ЗАГРУЗИТЬ ИЗ ОБЛАКА</button>';
+    + '<button class="close-btn" id="cloudForceBtn" style="background:#D82800;margin-top:5px">⚠️ ПЕРЕЗАПИСАТЬ ОБЛАКО</button>';
   document.getElementById('cloudPushBtn').onclick = async () => {
     toast('☁️ Загружаем...');
     const ok = await pushCloudSave(true);
-    toast(ok ? '☁️ Сохранено в облаке!' : '☁️ Ошибка (нет сети?)');
+    toast(ok ? '☁️ Сохранено в облаке!' : '☁️ Не сохранилось: в облаке сейв с ДРУГИМ PIN. Жми «ПЕРЕЗАПИСАТЬ ОБЛАКО»');
     if (ok) save();
     renderCloudBox();
   };
   document.getElementById('cloudPullBtn').onclick = () => checkCloudRestore(true);
+  document.getElementById('cloudForceBtn').onclick = async () => {
+    if (!confirm('Перезаписать облако ТЕКУЩИМ прогрессом? Старый облачный сейв будет удалён!')) return;
+    toast('\u2601\uFE0F Стираем старое облако...');
+    const key = cloudSaveKey();
+    try { await rtdbWrite('saves/' + key, null); } catch(e) {}
+    const ok = await pushCloudSave(true);
+    toast(ok ? '\u2601\uFE0F Облако перезаписано! Теперь синхронизация работает' : '\u2601\uFE0F Ошибка (нет сети?)');
+    if (ok) save();
+    renderCloudBox();
+  };
 }
 
 // ============= ОТПРАВКА РЕЗУЛЬТАТА =============
@@ -3689,7 +3700,10 @@ function checkWeeklyRewards() {
     const arr = [];
     snap.forEach(ch => { const v = ch.val(); if (v && typeof v === 'object') arr.push({...v, _key:ch.key}); });
     arr.sort((a, b) => (b.weekly || 0) - (a.weekly || 0));
-    const myIdx = arr.findIndex(r => r._key === key);
+    const _me = arr.find(r => r._key === key);
+    const _myLg = leagueOf(_me ? (_me.level || 1) : state.level, _me ? (_me.prestige || 0) : (state.prestige || 0));
+    const _lgArr = arr.filter(r => leagueOf(r.level || 1, r.prestige || 0) === _myLg);
+    const myIdx = _lgArr.findIndex(r => r._key === key);
     state.rewards.lastCheckedWeek = prevWeek;
     if (myIdx >= 0 && myIdx < 3) {
       const p = WEEK_PRIZES[myIdx];
