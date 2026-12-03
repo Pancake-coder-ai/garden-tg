@@ -488,6 +488,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
       <button class="menu-btn menu-sm orange" id="menuRulesBtn">📜 ПРАВИЛА</button>
       <button class="menu-btn menu-sm green ad-btn" id="menuAdBtn">🎁 БОНУСЫ</button>
     </div>
+    <button class="menu-btn menu-sm teal" id="menuVisitsBtn" style="width:100%;background:linear-gradient(90deg,#0078F8,#20C8C8,#0078F8);background-size:200% 100%;animation:premiumFlow 4s linear infinite">🚶 ВИЗИТЫ К СОСЕДЯМ</button>
     <!-- дубли кнопок сада: оставлены в DOM для JS, скрыты визуально -->
     <button class="menu-btn menu-sm menu-hidden" id="menuShopBtn">🛒 МАГАЗИН</button>
     <button class="menu-btn menu-sm menu-hidden" id="menuAquaBtn">🐠 АКВАРИУМ</button>
@@ -498,7 +499,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.30.3tg • престиж: премиум навсегда</div>
+  <div class="menu-version">v51.32tg • лиги топа</div>
 </div>
 
 <div id="toasts"></div>
@@ -1284,6 +1285,7 @@ function defaultState() {
     plotSkin:'classic',
     plotSkinsOwned:['classic'],
     event:{snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},
+    visits:{day:'',count:0,done:{}},
     ads:{watched:0},
     adBoosts:{coinUntil:0,growUntil:0},
     tgTasks:{coins:0,double:0,grow:0,water:0,sub:false,subClicked:false},
@@ -1344,7 +1346,8 @@ function load() {
       offline:Object.assign(def.offline,data.offline||{}),
       timeGuard:Object.assign(def.timeGuard,data.timeGuard||{}),
       decor:Object.assign({owned:[],items:[]},data.decor||{}),
-      event:Object.assign({snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},data.event||{})
+      event:Object.assign({snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},data.event||{}),
+      visits:Object.assign({day:'',count:0,done:{}},data.visits||{})
     });
     if (!Array.isArray(merged.plots) || merged.plots.length !== PLOT_COUNT) {
       merged.plots = Array.from({length:PLOT_COUNT},()=>({seed:null,progress:0,golden:false}));
@@ -2503,14 +2506,18 @@ function render() {
     if (!renderRunning) return;
     try {
       ctx.clearRect(0,0,VW,VH);
+      const _vst = visitMode ? visitMode.vs : null;
+      const _rst = _vst ? state : null;
+      if (_vst) state = _vst;
       drawBackground(); drawFence();
       for (let i = 0; i < plotLayout.length; i++) drawPlot(plotLayout[i], i);
       drawXmasTree();
       drawDecor();
       drawDecorGhost();
       plotSkinFx();
-      drawGifts();
+      if (!visitMode) drawGifts();
       drawPetSprites();
+      if (_vst) state = _rst;
       updateParticles(); updateAtmosphere();
       mainCtx.clearRect(0,0,W,H);
       mainCtx.imageSmoothingEnabled = false;
@@ -3310,6 +3317,7 @@ function handlePointer(cx, cy) {
   const vx = (cx - rect.left) / rect.width * VW;
   const vy = (cy - rect.top) / rect.height * VH;
   if (decorPlacing) return -1;
+  if (visitMode) { visitTap(vx, vy); return -1; }
   if (state.decor && state.decor.items && state.decor.items.length) {
     for (let di = state.decor.items.length-1; di >= 0; di--) {
       const dit = state.decor.items[di];
@@ -3537,7 +3545,7 @@ function pushCloudSave(force) {
   lastCloudPush = Date.now();
   const payload = {data: xorWithPin(encryptSave(JSON.stringify(state)), state.cloudPin), pinHash: hashPin(state.cloudPin), time: state.lastSave, ver: 46};
   return rtdbWrite('saves/' + key, payload)
-    .then(() => { state.cloudSyncedAt = Date.now(); return true; })
+    .then(() => { state.cloudSyncedAt = Date.now(); pushGardenShowcase(); return true; })
     .catch(e => { console.warn('Cloud save failed:', e); return false; });
 }
 
@@ -3607,6 +3615,19 @@ function signScore(p) {
   for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) >>> 0; }
   return h.toString(36);
 }
+// ===================== ЛИГИ ТОПА (v51.32) =====================
+const LEAGUES = [
+  {id:0, name:'БРОНЗА',  icon:'🥉', color:'#B07840'},
+  {id:1, name:'СЕРЕБРО', icon:'🥈', color:'#B8C0C8'},
+  {id:2, name:'ЗОЛОТО',  icon:'🥇', color:'#F8B800'},
+  {id:3, name:'АЛМАЗ',   icon:'💎', color:'#3CBCFC'}
+];
+function leagueOf(level, prestige) {
+  if (prestige > 0 || level >= 16) return 3;
+  if (level >= 11) return 2;
+  if (level >= 6) return 1;
+  return 0;
+}
 function submitScore(force) {
   if (!state.playerName) return;
   const week = seasonWeek();
@@ -3615,7 +3636,7 @@ function submitScore(force) {
   const earnRate = Math.round(state.stats.totalEarned / hoursPlayed);
   const payload = {name:state.playerName, avatar:state.avatar||'🌱', coins:state.coins, level:state.level, prestige:state.prestige||0, harvest:state.stats.totalHarvest, time:Date.now(), rate:earnRate, flag:earnRate > RATE_CAP ? 1 : 0};
   payload.sig = signScore(payload);
-  const seasonPayload = {name:state.playerName, avatar:state.avatar||'🌱', weekly:state.stats.weeklyEarned, level:state.level, week:week, time:Date.now()};
+  const seasonPayload = {name:state.playerName, avatar:state.avatar||'🌱', weekly:state.stats.weeklyEarned, level:state.level, prestige:state.prestige||0, week:week, time:Date.now()};
   if (!navigator.onLine || state.offline.isOffline) {
     state.offline.pendingScore = {payload, seasonPayload, week, key};
     save(); return;
@@ -3740,7 +3761,10 @@ async function loadLeaderboard(tab) {
   try {
     const arr = await readData();
     let filtered = arr;
-    if (tab === 'season') filtered = arr.filter(r => r.week === currentWeek);
+    if (tab === 'season') {
+      const _myLeague = leagueOf(state.level, state.prestige || 0);
+      filtered = arr.filter(r => r.week === currentWeek && leagueOf(r.level || 1, r.prestige || 0) === _myLeague);
+    }
     filtered.sort((a, b) => {
       const fa = a.flag ? 1 : 0, fb = b.flag ? 1 : 0;
       if (fa !== fb) return fa - fb;
@@ -3774,7 +3798,9 @@ function renderLbList(arr, tab, currentWeek, isCached, myIdx) {
     const end = new Date(seasonEndTime());
     const info = document.createElement('div');
     info.style.cssText = 'text-align:center;font-size:7px;padding:8px;margin-bottom:8px;color:#A4E4FC';
-    info.textContent = `НЕДЕЛЯ ${currentWeek} • ДО ${end.getDate()}.${end.getMonth()+1}`;
+    const _lg = LEAGUES[leagueOf(state.level, state.prestige || 0)];
+    info.textContent = `${_lg.icon} ЛИГА «${_lg.name}» • НЕДЕЛЯ ${currentWeek} • ДО ${end.getDate()}.${end.getMonth()+1}`;
+    info.style.color = _lg.color; info.style.fontWeight = 'bold';
     list.appendChild(info);
   }
   const valOf = row => tab === 'all' ? (row.coins || 0) : (row.weekly || 0);
@@ -4086,6 +4112,193 @@ function drawGifts() {
     ctx.fillRect(x-1, y-9, 2, 8);
     ctx.fillRect(x-5, y-6, 10, 1);
   }
+}
+
+
+// ===================== ВИЗИТЫ К СОСЕДЯМ (v51.31) =====================
+const VISITS_PER_DAY = 5;
+const VISIT_WATER_MAX = 3;
+let visitMode = null;
+let visitCache = null;
+function escN(t){return String(t==null?'':t).replace(/[<>&"]/g,'');}
+
+function pushGardenShowcase() {
+  const key = cloudSaveKey();
+  if (!key) return Promise.resolve();
+  return rtdbWrite('gardens/' + key, {
+    name: state.playerName, avatar: state.avatar, level: state.level, prestige: state.prestige || 0,
+    plots: (state.plots || []).map(p => p ? {seed: p.seed, progress: p.progress, golden: p.golden} : null),
+    decor: (state.decor && state.decor.items) || [],
+    tree: {level: (state.xmasTree && state.xmasTree.level) || 0, cosmetics: (state.xmasTree && state.xmasTree.cosmetics) || []},
+    pet: state.activePet, skin: state.activeSkin, plotSkin: state.plotSkin, ts: Date.now()
+  }).catch(() => {});
+}
+
+async function loadNeighbors() {
+  if (visitCache && Date.now() - visitCache.ts < 60000) return visitCache.list;
+  try {
+    const all = await rtdbRead('gardens');
+    const me = cloudSaveKey();
+    const now = Date.now();
+    const list = Object.keys(all || {})
+      .filter(k => k !== me && all[k] && all[k].ts && now - all[k].ts < 14*864e5)
+      .map(k => Object.assign({key: k}, all[k]));
+    visitCache = {ts: Date.now(), list};
+    return list;
+  } catch(e) { return []; }
+}
+
+function openVisits() {
+  if (!state.visits) state.visits = {day:'',count:0,done:{}};
+  const v = state.visits;
+  const today = new Date().toISOString().slice(0,10);
+  if (v.day !== today) { v.day = today; v.count = 0; v.done = {}; save(); }
+  let m = document.getElementById('visitsModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'visitsModal'; m.className = 'modal';
+    m.innerHTML = '<div class="modal-content" style="border-color:#00A800">'
+      + '<h2>🚶 ВИЗИТЫ К СОСЕДЯМ</h2>'
+      + '<div id="visitsInfo" class="welcome-box"></div>'
+      + '<div id="visitsList"></div>'
+      + '<button class="close-btn" onclick="closeModal(\'visitsModal\')">ЗАКРЫТЬ</button></div>';
+    document.body.appendChild(m);
+  }
+  renderVisits();
+  m.classList.add('active');
+  loadNeighbors().then(() => { if (m.classList.contains('active')) renderVisits(); });
+}
+
+function renderVisits() {
+  const info = document.getElementById('visitsInfo');
+  const v = state.visits;
+  info.innerHTML = '<div class="row"><span class="ico">🚶</span><div class="txt">Визитов сегодня: <b>' + v.count + '/' + VISITS_PER_DAY + '</b></div></div>'
+    + '<div class="row"><span class="ico">💧</span><div class="txt">Поли 3 грядки соседа — он получит +15% роста, ты монеты' + (nyEventActive() ? ' и ❄' : '') + '!</div></div>';
+  const list = document.getElementById('visitsList'); list.innerHTML = '';
+  const pool = (visitCache ? visitCache.list : []).filter(e => !v.done[e.key]);
+  if (!pool.length) {
+    list.innerHTML = '<div class="shop-item"><div class="sub">Пока некого навещать — зайди позже или позови друзей в игру! 🌱</div></div>';
+    return;
+  }
+  const picks = [];
+  const tmp = pool.slice();
+  while (picks.length < Math.min(3, tmp.length)) picks.push(tmp.splice(Math.floor(Math.random()*tmp.length), 1)[0]);
+  const full = v.count >= VISITS_PER_DAY;
+  picks.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    const em = document.createElement('span'); em.className = 'emoji'; em.textContent = e.avatar || '🌱';
+    const inf = document.createElement('div'); inf.className = 'info';
+    const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = e.name || e.key;
+    const sb = document.createElement('div'); sb.className = 'sub';
+    sb.textContent = 'Ур. ' + (e.level || 1) + (e.prestige ? ' · престиж ' + e.prestige : '') + ' · грядок: ' + ((e.plots || []).filter(Boolean).length);
+    inf.appendChild(nm); inf.appendChild(sb);
+    const btn = document.createElement('button');
+    btn.disabled = full; btn.textContent = 'В ГОСТИ';
+    btn.onclick = () => startVisit(e);
+    div.appendChild(em); div.appendChild(inf); div.appendChild(btn);
+    list.appendChild(div);
+  });
+}
+
+function showVisitExit(show) {
+  let el = document.getElementById('visitExit');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'visitExit';
+    el.style.cssText = 'position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#0078F8;border:3px solid #FCFCFC;padding:10px 18px;font-size:10px;font-weight:bold;z-index:60;display:none;font-family:monospace;box-shadow:3px 3px 0 #000;color:#FCFCFC;cursor:pointer';
+    el.textContent = '🏠 ВЕРНУТЬСЯ';
+    el.onclick = () => exitVisit();
+    document.body.appendChild(el);
+  }
+  el.style.display = show ? 'block' : 'none';
+}
+
+function startVisit(e) {
+  const v = state.visits;
+  if (v.count >= VISITS_PER_DAY) { toast('Лимит визитов на сегодня'); return; }
+  closeModal('visitsModal');
+  v.count++; v.done[e.key] = true; save();
+  const theirPlots = (e.plots || []).slice();
+  const slots = Math.max(0, Math.ceil((theirPlots.filter(Boolean).length - 5) / 3));
+  const vs = {
+    activeSkin: e.skin || 'classic', plotSkin: e.plotSkin || 'classic',
+    plots: theirPlots, decor: {items: e.decor || []},
+    xmasTree: {level: e.tree ? e.tree.level : 0, cosmetics: e.tree ? e.tree.cosmetics : []},
+    prestigePurchases: {slots: slots}, upgrades: {}
+  };
+  visitMode = {entry: e, vs: vs, watered: {}, watersLeft: VISIT_WATER_MAX, petBackup: petSprites};
+  petSprites = e.pet ? { [e.pet]: {x: VW*0.5, y: VH*0.72, tx: VW*0.5, ty: VH*0.72, dir: 1, moving: false, phase: 0.5} } : {};
+  showVisitExit(true);
+  showEventBanner('🚶 Сад игрока ' + escN(e.name) + ' — полей до 3 грядок!');
+  sfx('plant');
+}
+
+function exitVisit() { if (visitMode) finishVisit(); }
+
+function finishVisit() {
+  const vm = visitMode; if (!vm) return;
+  const wateredIdx = Object.keys(vm.watered).map(Number);
+  petSprites = vm.petBackup;
+  visitMode = null;
+  showVisitExit(false);
+  showEventBanner('');
+  if (wateredIdx.length) {
+    const gain = 100 * state.level;
+    state.coins += gain;
+    state.stats.totalEarned += gain; state.stats.weeklyEarned += gain;
+    state.records.maxCoins = Math.max(state.records.maxCoins || 0, state.coins);
+    let extra = '';
+    if (nyEventActive()) { state.event.snow += 5; extra = ' +5 ❄'; }
+    rtdbRead('visits/' + vm.entry.key).then(old => {
+      const q = (old || []).concat([{from: state.playerName, plots: wateredIdx, ts: Date.now()}]);
+      rtdbWrite('visits/' + vm.entry.key, q).catch(() => {});
+    }).catch(() => {});
+    toast('💧 Полито ' + wateredIdx.length + '! +' + gain.toLocaleString('ru-RU') + extra);
+    sfx('reward'); vibrate([20, 40, 20]);
+    updateHUD(); save();
+  } else {
+    toast('Ты просто прогулялся 🌱');
+  }
+}
+
+function visitTap(vx, vy) {
+  const vm = visitMode; if (!vm) return;
+  if (vm.watersLeft <= 0) { toast('Воды закончились — возвращайся!'); return; }
+  for (let i = 0; i < plotLayout.length; i++) {
+    const l = plotLayout[i];
+    const p = vm.vs.plots[i];
+    if (!p || !p.seed) continue;
+    if (vx >= l.x && vx <= l.x + l.w && vy >= l.y && vy <= l.y + l.h) {
+      if (vm.watered[i]) { toast('Эта грядка уже полита'); return; }
+      vm.watered[i] = true; vm.watersLeft--;
+      for (let k = 0; k < 6; k++) particles.push({x: vx+(Math.random()*14-7), y: vy+(Math.random()*8-4), vx: 0, vy: 1.2+Math.random(), gravity: 0.05, life: 0.5, color: '#58D8FC', size: 1});
+      sfx('water'); vibrate(5);
+      showEventBanner('🚶 ' + escN(vm.entry.name) + ' · осталось полить: ' + vm.watersLeft);
+      if (vm.watersLeft <= 0) setTimeout(() => { toast('Все грядки политы! Возвращаемся...'); setTimeout(finishVisit, 900); }, 300);
+      return;
+    }
+  }
+}
+
+function checkVisitWaters() {
+  const key = cloudSaveKey();
+  if (!key || !navigator.onLine) return;
+  rtdbRead('visits/' + key).then(q => {
+    if (!q || !q.length) return;
+    let total = 0;
+    q.forEach(vq => {
+      (vq.plots || []).forEach(pi => {
+        const pl = state.plots[pi];
+        if (pl && pl.seed) { pl.progress = Math.min(100, pl.progress + 15); total++; }
+      });
+    });
+    rtdbWrite('visits/' + key, null).catch(() => {});
+    if (total) {
+      toast('💧 Сосед полил твой сад! ' + total + ' грядок +15% роста');
+      showEventBanner('💧 ТВОЙ САД ПОЛИЛИ!');
+      sfx('water'); save();
+    }
+  }).catch(() => {});
 }
 
 // ===================== МАГАЗИН ИВЕНТА =====================
@@ -5482,7 +5695,7 @@ safeBind('saveOpenBtn', openSaveModal);
 safeBind('exportBtn', doExportSave);
 safeBind('importBtn', doImportSave);
 safeBind('harvestAllBtn', harvestAll);
-safeBind('menuXmasBtn', openXmas); safeBind('menuNyBtn', openEventShop);
+safeBind('menuXmasBtn', openXmas); safeBind('menuNyBtn', openEventShop); safeBind('menuVisitsBtn', openVisits);
 safeBind('menuPremiumBtn', openPremium);
 safeBind('menuShareBtn', tgShare);
 safeBind('menuRefBtn', openRef);
@@ -5723,6 +5936,8 @@ window.addEventListener('popstate', () => {
     setInterval(trySpawnBoss, 1800000);
     setInterval(eventTick, 30000);
     eventTick();
+    checkVisitWaters();
+    setInterval(checkVisitWaters, 120000);
     setInterval(() => { if (Date.now() > npcNext) spawnNpc(); }, 30000);
     setInterval(generateQuests, 3600000);
     setInterval(() => { if (Date.now() - state.stats.weeklyStart > 7 * 86400000) { state.stats.weeklyEarned = 0; state.stats.weeklyStart = Date.now(); } }, 3600000);
