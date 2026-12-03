@@ -488,7 +488,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
       <button class="menu-btn menu-sm orange" id="menuRulesBtn">📜 ПРАВИЛА</button>
       <button class="menu-btn menu-sm green ad-btn" id="menuAdBtn">🎁 БОНУСЫ</button>
     </div>
-    <button class="menu-btn menu-sm teal" id="menuVisitsBtn" style="width:100%;background:linear-gradient(90deg,#0078F8,#20C8C8,#0078F8);background-size:200% 100%;animation:premiumFlow 4s linear infinite">🚶 ВИЗИТЫ К СОСЕДЯМ</button>
+    <button class="menu-btn menu-sm teal" id="menuVisitsBtn" style="width:100%;display:none">🚶 ВИЗИТЫ К СОСЕДЯМ</button>
     <!-- дубли кнопок сада: оставлены в DOM для JS, скрыты визуально -->
     <button class="menu-btn menu-sm menu-hidden" id="menuShopBtn">🛒 МАГАЗИН</button>
     <button class="menu-btn menu-sm menu-hidden" id="menuAquaBtn">🐠 АКВАРИУМ</button>
@@ -500,7 +500,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.34tg • критик: фикс сброса прогресса</div>
+  <div class="menu-version">v51.34.1tg • визиты на доработке</div>
 </div>
 
 <div id="toasts"></div>
@@ -3550,7 +3550,7 @@ function pushCloudSave(force) {
   const payload = {data: xorWithPin(encryptSave(JSON.stringify(state)), state.cloudPin), pinHash: hashPin(state.cloudPin), time: state.lastSave, ver: 46};
   return rtdbWrite('saves/' + key, payload)
     .then(() => { state.cloudSyncedAt = Date.now(); pushGardenShowcase(); return true; })
-    .catch(e => { console.warn('Cloud save failed:', e); return false; });
+    .catch(e => { if (!window._cloudWarned) { window._cloudWarned = true; setTimeout(() => showEventBanner('☁️ Облако не синкается! Открой «СЕЙВ» → «Перезаписать облако»'), 2000); } return false; });
 }
 
 function pullCloudSave() {
@@ -3804,6 +3804,8 @@ async function loadLeaderboard(tab) {
 
 function keyOfName(name){return String(name||'').trim().toLowerCase().replace(/\s+/g,'_');}
 function visitFromTop(name) {
+  toast('🚶 Визиты временно отключены — дорабатываем!');
+  return;
   if (name === state.playerName) { toast('Это же твой сад! 😄'); return; }
   if (!state.visits) state.visits = {day:'',count:0,done:{}};
   const v = state.visits;
@@ -4262,6 +4264,8 @@ async function doAccountRestore() {
   setTimeout(() => location.reload(), 900);
 }
 function openVisits() {
+  toast('🚶 Визиты временно отключены — дорабатываем и вернёмся!');
+  return;
   if (!state.visits) state.visits = {day:'',count:0,done:{}};
   const v = state.visits;
   const today = new Date().toISOString().slice(0,10);
