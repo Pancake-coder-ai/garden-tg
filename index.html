@@ -499,7 +499,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.32tg • лиги топа</div>
+  <div class="menu-version">v51.33tg • топ: лиги и визиты</div>
 </div>
 
 <div id="toasts"></div>
@@ -3784,6 +3784,23 @@ async function loadLeaderboard(tab) {
   }
 }
 
+function keyOfName(name){return String(name||'').trim().toLowerCase().replace(/\s+/g,'_');}
+function visitFromTop(name) {
+  if (name === state.playerName) { toast('Это же твой сад! 😄'); return; }
+  if (!state.visits) state.visits = {day:'',count:0,done:{}};
+  const v = state.visits;
+  const today = new Date().toISOString().slice(0,10);
+  if (v.day !== today) { v.day = today; v.count = 0; v.done = {}; }
+  if (v.count >= VISITS_PER_DAY) { toast('Лимит визитов на сегодня — загляни завтра'); return; }
+  toast('🚶 Загружаю сад...');
+  const k = keyOfName(name);
+  rtdbRead('gardens/' + k).then(g => {
+    if (!g || !g.ts) { toast('У игрока ещё нет витрины — пусть обновит игру'); return; }
+    if (document.getElementById('lbModal')) closeModal('lbModal');
+    if (document.getElementById('lbModal2')) closeModal('lbModal2');
+    startVisit(Object.assign({key: k}, g));
+  }).catch(() => toast('Не получилось зайти в гости 😔'));
+}
 function renderLbList(arr, tab, currentWeek, isCached, myIdx) {
   const list = document.getElementById('lbList');
   list.innerHTML = '';
@@ -3803,6 +3820,36 @@ function renderLbList(arr, tab, currentWeek, isCached, myIdx) {
     info.style.color = _lg.color; info.style.fontWeight = 'bold';
     list.appendChild(info);
   }
+  if (tab === 'all') {
+    const valOfAll = row => row.coins || 0;
+    const grouped = [[], [], [], []];
+    arr.forEach(r => grouped[leagueOf(r.level || 1, r.prestige || 0)].push(r));
+    LEAGUES.forEach(lg => {
+      const rows = grouped[lg.id];
+      if (!rows.length) return;
+      const hdr = document.createElement('div');
+      hdr.style.cssText = 'margin:10px 0 4px;padding:4px;text-align:center;font-size:8px;font-weight:bold;letter-spacing:1px;color:' + lg.color + ';border-bottom:2px dashed ' + lg.color;
+      hdr.textContent = lg.icon + ' ЛИГА «' + lg.name + '»';
+      list.appendChild(hdr);
+      rows.slice(0, 5).forEach((row, i) => {
+        const isMe = row.name === state.playerName;
+        const div = document.createElement('div');
+        div.className = 'stat-row';
+        div.style.background = isMe ? '#005800' : (i % 2 ? 'rgba(255,255,255,0.05)' : 'transparent');
+        div.innerHTML = '<span style="flex:0 0 20px;color:' + lg.color + '">' + (i+1) + '</span>'
+          + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="font-size:13px">' + (row.avatar || '🌱') + '</span> <b>' + (row.name || '???') + '</b>' + (row.level ? ' <span style="color:#A4E4FC;font-size:6px">⭐' + row.level + '</span>' : '') + '</span>'
+          + '<b style="color:#F8B800">' + valOfAll(row).toLocaleString('ru-RU') + '</b>';
+        const vb = document.createElement('button');
+        vb.textContent = '🚶';
+        vb.title = 'В гости';
+        vb.style.cssText = 'flex:0 0 26px;padding:2px;border:2px solid #000;background:#0078F8;color:#fff;font-size:9px;cursor:pointer';
+        vb.onclick = ev => { ev.stopPropagation(); visitFromTop(row.name); };
+        div.appendChild(vb);
+        list.appendChild(div);
+      });
+    });
+    return;
+  }
   const valOf = row => tab === 'all' ? (row.coins || 0) : (row.weekly || 0);
   // ── ПЬЕДЕСТАЛ ТОП-3 ──
   const podCount = Math.min(3, arr.length);
@@ -3817,6 +3864,9 @@ function renderLbList(arr, tab, currentWeek, isCached, myIdx) {
     const lvl = row.level ? ' <span style="color:#A4E4FC;font-weight:normal">⭐' + row.level + '</span>' : '';
     const div = document.createElement('div');
     div.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;background:#14141f;border:3px solid ' + col + ';padding:5px 3px;width:84px;height:' + hgt + 'px;overflow:hidden;justify-content:flex-start';
+    div.style.cursor = 'pointer';
+    div.title = 'Тапни — зайти в гости';
+    div.onclick = () => visitFromTop(row.name);
     div.innerHTML =
       '<div style="font-size:15px;line-height:1">' + (idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉') + '</div>' +
       '<div style="font-size:24px;line-height:1.1">' + (row.avatar || '🌱') + '</div>' +
@@ -3833,12 +3883,19 @@ function renderLbList(arr, tab, currentWeek, isCached, myIdx) {
     div.className = 'stat-row';
     div.style.background = isMe ? '#005800' : (i % 2 ? 'rgba(255,255,255,0.05)' : 'transparent');
     const lvl = row.level ? '<span style="color:#A4E4FC;font-size:6px"> ⭐' + row.level + '</span>' : '';
-    div.innerHTML = `<span style="flex:0 0 20px;color:#7C7C7C">${rank}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="font-size:13px">${row.avatar||'🌱'}</span> <b>${row.name||'???'}</b>${lvl}</span><b style="color:#F8B800">${valOf(row).toLocaleString('ru-RU')}</b>`;
+    const _rl = LEAGUES[leagueOf(row.level || 1, row.prestige || 0)];
+    div.innerHTML = `<span style="flex:0 0 20px;color:#7C7C7C">${rank}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="font-size:13px">${row.avatar||'🌱'}</span> <b>${row.name||'???'}</b> <span style="font-size:9px">${_rl.icon}</span>${lvl}</span><b style="color:#F8B800">${valOf(row).toLocaleString('ru-RU')}</b>`;
+    const vb = document.createElement('button');
+    vb.textContent = '🚶';
+    vb.title = 'В гости';
+    vb.style.cssText = 'flex:0 0 26px;padding:2px;border:2px solid #000;background:#0078F8;color:#fff;font-size:9px;cursor:pointer';
+    vb.onclick = ev => { ev.stopPropagation(); visitFromTop(row.name); };
+    div.appendChild(vb);
     list.appendChild(div);
   });
   // ── РАЗРЫВ ДО СЛЕДУЮЩЕГО + ТЫ ──
   let myPos = myIdx >= 0 ? myIdx : arr.findIndex(r => r.name === state.playerName);
-  if (myPos > 0 && myPos < arr.length) {
+  if (tab === 'season' && myPos > 0 && myPos < arr.length) {
     const gap = valOf(arr[myPos - 1]) - valOf(arr[myPos]);
     if (gap > 0) {
       const gapDiv = document.createElement('div');
@@ -5938,6 +5995,7 @@ window.addEventListener('popstate', () => {
     eventTick();
     checkVisitWaters();
     setInterval(checkVisitWaters, 120000);
+    setTimeout(() => { try { pushGardenShowcase(); } catch(e) {} }, 4000);
     setInterval(() => { if (Date.now() > npcNext) spawnNpc(); }, 30000);
     setInterval(generateQuests, 3600000);
     setInterval(() => { if (Date.now() - state.stats.weeklyStart > 7 * 86400000) { state.stats.weeklyEarned = 0; state.stats.weeklyStart = Date.now(); } }, 3600000);
