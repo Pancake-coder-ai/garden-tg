@@ -498,6 +498,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   </div>
   <div class="menu-stats" id="menuStats">ЗАГРУЗКА…</div>
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
+  <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
   <div class="menu-version">v51.33tg • топ: лиги и визиты</div>
 </div>
@@ -4205,6 +4206,42 @@ async function loadNeighbors() {
   } catch(e) { return []; }
 }
 
+// ===================== ВОССТАНОВЛЕНИЕ АККАУНТА (v51.33.1) =====================
+function openAccountRestore() {
+  let m = document.getElementById('restoreModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'restoreModal'; m.className = 'modal';
+    m.innerHTML = '<div class="modal-content" style="border-color:#F8B800">'
+      + '<h2>♻️ ВОССТАНОВИТЬ АККАУНТ</h2>'
+      + '<div class="welcome-box"><div class="row"><span class="ico">☁️</span><div class="txt">Введи <b>старое имя</b> в игре (как в топе) и <b>PIN-код</b> — аккаунт вернётся целиком: престиж, питомцы, всё!</div></div></div>'
+      + '<input id="restoreName" maxlength="15" placeholder="Старое имя" style="width:100%;padding:10px;font-family:monospace;font-size:11px;background:#000;color:#F8B800;border:3px solid #FCFCFC;text-align:center;box-sizing:border-box;margin-bottom:8px">'
+      + '<input id="restorePin" maxlength="4" inputmode="numeric" placeholder="PIN (4 цифры)" style="width:100%;padding:10px;font-family:monospace;font-size:11px;background:#000;color:#F8B800;border:3px solid #FCFCFC;text-align:center;box-sizing:border-box;margin-bottom:8px">'
+      + '<button class="claim-all-btn" id="restoreGo">ВОССТАНОВИТЬ</button>'
+      + '<button class="close-btn" onclick="closeModal(\'restoreModal\')">ОТМЕНА</button></div>';
+    document.body.appendChild(m);
+  }
+  document.getElementById('restoreGo').onclick = doAccountRestore;
+  m.classList.add('active');
+}
+
+async function doAccountRestore() {
+  const name = (document.getElementById('restoreName').value || '').trim();
+  const pin = (document.getElementById('restorePin').value || '').trim();
+  if (name.length < 2 || !/^\d{4}$/.test(pin)) { toast('Имя (минимум 2 символа) и PIN (ровно 4 цифры)'); return; }
+  toast('☁️ Ищем аккаунт «' + name + '»...');
+  const key = name.toLowerCase().replace(/\s+/g, '_');
+  const snap = await rtdbRead('saves/' + key).catch(() => null);
+  if (!snap || !snap.data) { toast('Аккаунт не найден в облаке 😔'); sfx('error'); return; }
+  if (snap.pinHash && hashPin(pin) !== snap.pinHash) { toast('Неверный PIN!'); sfx('error'); return; }
+  let decoded = null;
+  try { decoded = JSON.parse(xorWithPin(snap.data, pin)); } catch(e) { decoded = null; }
+  if (!decoded || !decoded.playerName) { toast('PIN не подходит — проверь цифры'); sfx('error'); return; }
+  try { safeStorage.set(SAVE_KEY, snap.data); } catch(e) { toast('Не удалось сохранить'); return; }
+  closeModal('restoreModal');
+  toast('✅ Аккаунт найден! Загружаем...');
+  sfx('levelup'); vibrate([30, 60, 30]);
+  setTimeout(() => location.reload(), 900);
+}
 function openVisits() {
   if (!state.visits) state.visits = {day:'',count:0,done:{}};
   const v = state.visits;
@@ -5838,7 +5875,7 @@ document.getElementById('menuAquaBtn').onclick = () => { hideMainMenu(); openAqu
 document.getElementById('menuTopBtn').onclick = () => { hideMainMenu(); openLeaderboard(); };
 document.getElementById('menuAchBtn').onclick = () => { hideMainMenu(); openAch(); };
 document.getElementById('menuShopBtn').onclick = () => { hideMainMenu(); openShop(); };
-document.getElementById('menuRenameBtn').onclick = () => { openRenameModal(); };
+document.getElementById('menuRenameBtn').onclick = () => { openRenameModal(); }; document.getElementById('menuRestoreBtn').onclick = () => { openAccountRestore(); };
 setInterval(() => { if (mainMenuEl && !mainMenuEl.classList.contains('hidden')) updateMenuStats(); }, 1000);
 
 window.addEventListener('error', function(e) {
