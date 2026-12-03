@@ -500,7 +500,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.33tg • топ: лиги и визиты</div>
+  <div class="menu-version">v51.34tg • критик: фикс сброса прогресса</div>
 </div>
 
 <div id="toasts"></div>
@@ -1310,6 +1310,8 @@ let state = defaultState();
 
 // ============= СОХРАНЕНИЕ =============
 function save() {
+  if (visitMode || (typeof _saveLocked !== 'undefined' && _saveLocked)) return;
+  if (!state || typeof state.coins !== 'number' || !Array.isArray(state.plots) || !state.playerName) return;
   state.lastSeen = Date.now();
   state.lastSave = Date.now();
   if (!state.timeGuard) state.timeGuard = {lastKnown:Date.now(),warned:false,blockUntil:0};
@@ -1606,6 +1608,7 @@ function water(i) {
   updateQuestProgress('water', 1); updateNpcProgress('water', 1);
 }
 function harvest(i, quiet) {
+  if (visitMode) return 0;
   const p = state.plots[i];
   if (!p || !p.seed || p.progress < 100) return;
   const plant = PLANTS[p.seed];
@@ -4191,6 +4194,7 @@ function drawGifts() {
 const VISITS_PER_DAY = 5;
 const VISIT_WATER_MAX = 3;
 let visitMode = null;
+let _saveLocked = false;
 let visitCache = null;
 function escN(t){return String(t==null?'':t).replace(/[<>&"]/g,'');}
 
@@ -4336,7 +4340,7 @@ function startVisit(e) {
     prestigePurchases: {slots: slots}, upgrades: {}
   };
   visitMode = {entry: e, vs: vs, watered: {}, watersLeft: VISIT_WATER_MAX, petBackup: petSprites};
-  petSprites = e.pet ? { [e.pet]: {x: VW*0.5, y: VH*0.72, tx: VW*0.5, ty: VH*0.72, dir: 1, moving: false, phase: 0.5} } : {};
+  petSprites = {}; // визит: питомцы отключены — их тики собирали бы урожай чужого сада и били сейв
   showVisitExit(true);
   showEventBanner('🚶 Сад игрока ' + escN(e.name) + ' — полей до 3 грядок!');
   sfx('plant');
@@ -6047,6 +6051,12 @@ window.addEventListener('popstate', () => {
     eventTick();
     checkVisitWaters();
     setInterval(checkVisitWaters, 120000);
+    if (typeof state.coins !== 'number' || typeof state.level !== 'number') {
+      _saveLocked = true;
+      if (typeof state.coins !== 'number') state.coins = 0;
+      if (typeof state.level !== 'number') state.level = 1;
+      setTimeout(() => showEventBanner('⚠️ СЕЙВ ПОВРЕЖДЁН — жми «ВОССТАНОВИТЬ АККАУНТ» в меню!'), 3000);
+    }
     setTimeout(() => { try { pushGardenShowcase(); } catch(e) {} }, 4000);
     setInterval(() => { if (Date.now() > npcNext) spawnNpc(); }, 30000);
     setInterval(generateQuests, 3600000);
