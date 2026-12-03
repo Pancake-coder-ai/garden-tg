@@ -500,7 +500,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.34.3tg • кнопка перезаписи: фикс</div>
+  <div class="menu-version">v51.35tg • награды от разработчика</div>
 </div>
 
 <div id="toasts"></div>
@@ -4418,6 +4418,28 @@ function checkVisitWaters() {
   }).catch(() => {});
 }
 
+function checkGrants() {
+  const key = cloudSaveKey();
+  if (!key || !navigator.onLine) return;
+  rtdbRead('grants/' + key).then(q => {
+    if (!q || !q.length) return;
+    let got = [];
+    q.forEach(g => {
+      if (g.t === 'coins') { state.coins += g.a; state.stats.totalEarned += g.a; state.stats.weeklyEarned += g.a; got.push('+' + g.a.toLocaleString('ru-RU') + ' монет'); }
+      else if (g.t === 'stars') { state.prestigeStars += g.a; got.push('+' + g.a + ' престиж-звёзд'); }
+      else if (g.t === 'snow' && state.event) { state.event.snow += g.a; got.push('+' + g.a + ' снежинок'); }
+      else if (g.t === 'pet' && !state.ownedPets.includes(g.a)) { state.ownedPets.push(g.a); state.activePet = g.a; got.push('питомец: ' + (PETS[g.a] ? PETS[g.a].name : g.a)); }
+    });
+    rtdbWrite('grants/' + key, null).catch(() => {});
+    if (got.length) {
+      toast('🎁 Награда от разработчика: ' + got.join(', ') + '!');
+      showEventBanner('🎁 ТЕБЕ ПРИШЛА НАГРАДА!');
+      sfx('levelup'); vibrate([30, 60, 30, 60, 30]);
+      updateHUD(); save();
+    }
+  }).catch(() => {});
+}
+
 // ===================== МАГАЗИН ИВЕНТА =====================
 const NY_SHOP = [
   {id:'frost',   icon:'❄️', name:'Морозные грядки',            cost:300, desc:'Облик: снежные шапки круглый год'},
@@ -6055,6 +6077,8 @@ window.addEventListener('popstate', () => {
     eventTick();
     checkVisitWaters();
     setInterval(checkVisitWaters, 120000);
+    checkGrants();
+    setInterval(checkGrants, 120000);
     if (typeof state.coins !== 'number' || typeof state.level !== 'number') {
       _saveLocked = true;
       if (typeof state.coins !== 'number') state.coins = 0;
