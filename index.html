@@ -500,7 +500,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.34.2tg • финал: сейвы под замком</div>
+  <div class="menu-version">v51.34.3tg • кнопка перезаписи: фикс</div>
 </div>
 
 <div id="toasts"></div>
@@ -3599,7 +3599,7 @@ function renderCloudBox() {
   const synced = state.cloudSyncedAt ? new Date(state.cloudSyncedAt).toLocaleTimeString() : '—';
   box.innerHTML = '<div style="text-align:center;font-size:7px;color:#A4E4FC;line-height:1.6;margin-bottom:5px">☁️ ОБЛАКО • <b style="color:#F8B800">' + state.playerName + '</b> • 🔑 PIN: ' + (state.cloudPin || '—') + '<br>Последняя синхронизация: ' + synced + '</div>'
     + '<button class="claim-all-btn" id="cloudPushBtn" style="margin-top:2px">⬆️ СОХРАНИТЬ В ОБЛАКО</button>'
-    + '<button class="close-btn" id="cloudPullBtn" style="background:#0078F8;margin-top:5px">⬇️ ЗАГРУЗИТЬ ИЗ ОБЛАКА</button>';
+    + '<button class="close-btn" id="cloudPullBtn" style="background:#0078F8;margin-top:5px">⬇️ ЗАГРУЗИТЬ ИЗ ОБЛАКА</button>'
     + '<button class="close-btn" id="cloudForceBtn" style="background:#D82800;margin-top:5px">⚠️ ПЕРЕЗАПИСАТЬ ОБЛАКО</button>';
   document.getElementById('cloudPushBtn').onclick = async () => {
     toast('☁️ Загружаем...');
