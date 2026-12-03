@@ -4233,9 +4233,10 @@ async function doAccountRestore() {
   const snap = await rtdbRead('saves/' + key).catch(() => null);
   if (!snap || !snap.data) { toast('Аккаунт не найден в облаке 😔'); sfx('error'); return; }
   if (snap.pinHash && hashPin(pin) !== snap.pinHash) { toast('Неверный PIN!'); sfx('error'); return; }
+  const _json = decryptSave(xorWithPin(snap.data, pin));
   let decoded = null;
-  try { decoded = JSON.parse(xorWithPin(snap.data, pin)); } catch(e) { decoded = null; }
-  if (!decoded || !decoded.playerName) { toast('PIN не подходит — проверь цифры'); sfx('error'); return; }
+  try { decoded = _json ? JSON.parse(_json) : null; } catch(e) { decoded = null; }
+  if (!decoded || typeof decoded.coins !== 'number' || !Array.isArray(decoded.plots) || decoded.plots.length !== 15) { toast('PIN не подходит — проверь цифры'); sfx('error'); return; }
   try { safeStorage.set(SAVE_KEY, snap.data); } catch(e) { toast('Не удалось сохранить'); return; }
   closeModal('restoreModal');
   toast('✅ Аккаунт найден! Загружаем...');
