@@ -327,7 +327,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="close-btn" onclick="closeModal('rulesModal')">ПОНЯТНО</button>
 </div></div>
 
-<div class="modal" id="shopModal"><div class="modal-content"><h2>🛒 МАГАЗИН</h2><div class="tabs"><button class="tab-btn active" id="shopTabPlants" onclick="setShopTab('plants')">🌱 РАСТЕНИЯ</button><button class="tab-btn" id="shopTabDecor" onclick="setShopTab('decor')">🎀 ДЕКОР</button><button class="tab-btn" id="shopTabSkins" onclick="setShopTab('skins')">🧱 ОБЛИКИ</button></div><div id="shopList"></div><button class="close-btn" onclick="closeModal('shopModal')">ЗАКРЫТЬ</button></div></div>
+<div class="modal" id="shopModal"><div class="modal-content"><h2>🛒 МАГАЗИН</h2><div class="tabs"><button class="tab-btn active" id="shopTabPlants" onclick="setShopTab('plants')">🌱 РАСТЕНИЯ</button><button class="tab-btn" id="shopTabDecor" onclick="setShopTab('decor')">🎀 ДЕКОР</button><button class="tab-btn" id="shopTabSkins" onclick="setShopTab('skins')">🧱 ОБЛИКИ</button><button class="tab-btn" id="shopTabLux" onclick="setShopTab('lux')">💎 РОСКОШЬ</button></div><div id="shopList"></div><button class="close-btn" onclick="closeModal('shopModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="upgradeModal"><div class="modal-content"><h2>⚡ УЛУЧШЕНИЯ</h2><div id="upgradeList"></div><button class="close-btn" onclick="closeModal('upgradeModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="craftModal"><div class="modal-content"><h2>⚒️ КРАФТ</h2><div id="craftList"></div><button class="close-btn" onclick="closeModal('craftModal')">ЗАКРЫТЬ</button></div></div>
 <div class="modal" id="petModal"><div class="modal-content"><h2>🐶 ПИТОМЦЫ</h2><div id="petList"></div><button class="close-btn" onclick="closeModal('petModal')">ЗАКРЫТЬ</button></div></div>
@@ -707,10 +707,16 @@ const DECOR = {
   goldfountain:{icon:'✨',name:'Золотой фонтан',price:0,rarity:'legendary',desc:'Легенда сада',stars:true},
   sled:{icon:'🛷',name:'Санки',price:0,rarity:'epic',desc:'Зимние санки у ёлки',event:true},
   giftpile:{icon:'🎁',name:'Куча подарков',price:0,rarity:'epic',desc:'Горы подарков!',event:true},
-  goldendeer:{icon:'🦌',name:'Золотой олень',price:0,rarity:'legendary',desc:'Легендарная статуэтка',event:true}
+  goldendeer:{icon:'🦌',name:'Золотой олень',price:0,rarity:'legendary',desc:'Легендарная статуэтка',event:true},
+  crystal:{icon:'💎',name:'Хрусталь',price:0,desc:'Светится ночью',luxury:true},
+  clock:{icon:'🕰️',name:'Старинные часы',price:0,desc:'Не тикают. Красивые!',luxury:true},
+  swan:{icon:'🦢',name:'Лебедь',price:0,desc:'Белоснежный красавец',luxury:true},
+  peacock:{icon:'🦚',name:'Павлин',price:0,desc:'Гордый переливающийся хвост',luxury:true},
+  pagoda:{icon:'⛩️',name:'Пагода',price:0,desc:'Восточная мини-башня',luxury:true},
+  rocket:{icon:'🚀',name:'Ракета',price:0,desc:'Мерцает пламенем',luxury:true}
 };
 const DECOR_MAX=12;
-const DECOR_HW={bush:10,mush:8,tulip:11,stone:9,lamp:3,snowman:8,minitree:11,fountain:11,deer:9,goldfountain:11,sled:12,giftpile:10,goldendeer:9};
+const DECOR_HW={bush:10,mush:8,tulip:11,stone:9,lamp:3,snowman:8,minitree:11,fountain:11,deer:9,goldfountain:11,sled:12,giftpile:10,goldendeer:9,crystal:8,clock:6,swan:10,peacock:11,pagoda:10,rocket:7};
 function decorScale(){const sc=VW/110;return sc>=1?1:(sc<=0.55?0.55:sc);}
 
 // ===================== ОБЛИКИ ГРЯДОК (v51.27) =====================
@@ -719,14 +725,20 @@ const PLOT_SKINS = {
   wood:   {base:'#2E1A08',top:'#9A6224',row:'#1a0d00',pebble:'#B08050',tuft:'#58D854',snow:null},
   stone:  {base:'#3A3F46',top:'#6E747C',row:'#23272C',pebble:'#9AA0A8',tuft:'#8FD854',snow:null},
   frost:  {base:'#3C4050',top:'#7C86A8',row:'#262a36',pebble:'#B8C4E8',tuft:'#CFE8FC',snow:'#FCFCFC'},
-  gold:   {base:'#3A2E00',top:'#C8A018',row:'#241c00',pebble:'#F8D800',tuft:'#E8D858',snow:null}
+  gold:   {base:'#3A2E00',top:'#C8A018',row:'#241c00',pebble:'#F8D800',tuft:'#E8D858',snow:null},
+  marble: {base:'#B8BEC6',top:'#E8ECF0',row:'#8A9098',pebble:'#F8F8F8',tuft:'#58D854',snow:null},
+  lava:   {base:'#3C1410',top:'#8A2818',row:'#200806',pebble:'#F85818',tuft:'#F8A058',snow:null},
+  cosmic: {base:'#140B2E',top:'#3C1E78',row:'#0A0618',pebble:'#F8D800',tuft:'#3CBCFC',snow:null}
 };
 const SKINS_META = {
   classic:{name:'Классика',   icon:'🟫', price:0},
   wood:   {name:'Деревянные', icon:'🪵', price:20000},
   stone:  {name:'Каменные',   icon:'🪨', price:50000},
   frost:  {name:'Морозные',   icon:'❄️', price:0, event:true},
-  gold:   {name:'Золотые',    icon:'🏆', price:0, stars:49}
+  gold:   {name:'Золотые',    icon:'🏆', price:0, stars:49},
+  marble: {name:'Мраморные',  icon:'🏛️', price:500000},
+  lava:   {name:'Лавовые',    icon:'🌋', price:2000000},
+  cosmic: {name:'Космические',icon:'🌌', price:10000000}
 };
 function applyPlotSkin(id) {
   if (!state.plotSkinsOwned.includes(id)) return;
@@ -736,6 +748,10 @@ function applyPlotSkin(id) {
   checkAchievements(); save();
 }
 function plotSkinFx() {
+  if (state.plotSkin === 'cosmic' && Math.random() < 0.02 && particles.length < 90) {
+    const n = currentPlotsCount();
+    if (n > 0) { const l = plotLayout[Math.floor(Math.random()*n)]; particles.push({x:l.cx, y:l.y+4, vx:(Math.random()-0.5)*0.4, vy:-0.8, gravity:-0.01, life:0.9, color:'#3CBCFC', size:1}); }
+  }
   if (state.plotSkin === 'gold' && Math.random() < 0.025 && particles.length < 90) {
     const n = currentPlotsCount();
     if (n > 0) {
@@ -810,6 +826,15 @@ let decorPlacing=null;
 const decorGhost={fx:.5,fy:.85,valid:false};
 let decorFxTimer=0;
 
+function sprite(c,rows,x,y,p,pal){
+  for(let ry=0;ry<rows.length;ry++){
+    const row=rows[ry];
+    for(let rx=0;rx<row.length;rx++){
+      const ch=row[rx];
+      if(pal[ch]){ c.fillStyle=pal[ch]; c.fillRect(x+rx*p,y+ry*p,p,p); }
+    }
+  }
+}
 function drawDecorItem(id,x,y,night,alpha){
   ctx.save();
   if(alpha!==undefined)ctx.globalAlpha=alpha;
@@ -859,7 +884,7 @@ function drawDecorItem(id,x,y,night,alpha){
         ty-=h-1;
       }
       const star=['..#..','.###.','#####','.###.','.#.#.'];
-      sprite(d,star,x-2,ty-6,1,{'#':'#F8D800'});
+      sprite(ctx,star,x-2,ty-6,1,{'#':'#F8D800'});
       const gl=['#F83800','#F8B800','#3CBCFC'];
       for(let i=0;i<6;i++){ctx.fillStyle=gl[i%3];ctx.fillRect(x-6+(i*5)%13-1,y-12+((i*7)%10),2,2);}
       break;
@@ -893,6 +918,53 @@ function drawDecorItem(id,x,y,night,alpha){
       ctx.fillStyle='#FCFC54'; ctx.fillRect(x+13,y-18,2,1);
       if (night) { ctx.globalAlpha=0.25; ctx.fillStyle='#F8D800'; ctx.fillRect(x-12,y-28,26,32); ctx.globalAlpha=(alpha!==undefined?alpha:1); }
       break;
+    case 'crystal':
+      ctx.fillStyle='#8FD8FC'; ctx.fillRect(x-4,y-10,8,10);
+      ctx.fillStyle='#CFEFFF'; ctx.fillRect(x-2,y-14,4,5); ctx.fillRect(x-6,y-6,3,4); ctx.fillRect(x+3,y-7,3,5);
+      ctx.fillStyle='#FCFCFC'; ctx.fillRect(x-1,y-12,1,2);
+      if (night) { ctx.globalAlpha=0.3; ctx.fillStyle='#8FD8FC'; ctx.fillRect(x-9,y-18,18,20); ctx.globalAlpha=(alpha!==undefined?alpha:1); }
+      break;
+    case 'clock':
+      ctx.fillStyle='#5C3A18'; ctx.fillRect(x-4,y-22,8,22);
+      ctx.fillStyle='#F8E8C8'; ctx.fillRect(x-3,y-20,6,6);
+      ctx.fillStyle='#000'; ctx.fillRect(x-1,y-19,1,2); ctx.fillRect(x,y-17,2,1);
+      ctx.fillStyle='#8A5A2B'; ctx.fillRect(x-5,y-24,10,2);
+      break;
+    case 'swan':
+      ctx.fillStyle='#FCFCFC'; ctx.fillRect(x-8,y-6,14,6); ctx.fillRect(x+3,y-12,3,7);
+      ctx.fillRect(x+5,y-14,4,3);
+      ctx.fillStyle='#F87800'; ctx.fillRect(x+8,y-13,2,1);
+      ctx.fillStyle='#000'; ctx.fillRect(x+6,y-13,1,1);
+      ctx.fillStyle='#D8D8D8'; ctx.fillRect(x-6,y-2,2,2);
+      break;
+    case 'peacock': {
+      ctx.fillStyle='#0A8CA0'; ctx.fillRect(x-8,y-20,16,3);
+      ctx.fillStyle='#0078F8'; ctx.fillRect(x-10,y-17,20,4);
+      ctx.fillStyle='#00A800'; ctx.fillRect(x-8,y-13,16,3);
+      for (const peg of [[-6,-16],[-1,-15],[4,-16]]) {
+        ctx.fillStyle='#F8D800'; ctx.fillRect(x+peg[0],y+peg[1],2,2);
+        ctx.fillStyle='#003C78'; ctx.fillRect(x+peg[0],y+peg[1]+1,2,1);
+      }
+      ctx.fillStyle='#0A5C8C'; ctx.fillRect(x+1,y-10,6,8);
+      ctx.fillStyle='#0A7C9C'; ctx.fillRect(x+6,y-15,2,6);
+      ctx.fillStyle='#0A5C8C'; ctx.fillRect(x+5,y-18,4,3);
+      ctx.fillStyle='#F8B800'; ctx.fillRect(x+9,y-17,2,1);
+      ctx.fillStyle='#000'; ctx.fillRect(x+7,y-17,1,1);
+      ctx.fillStyle='#F8B800'; ctx.fillRect(x+3,y-2,1,2); ctx.fillRect(x+6,y-2,1,2);
+      break;
+    }
+    case 'pagoda':
+      ctx.fillStyle='#8A1616'; ctx.fillRect(x-8,y-4,16,4);
+      ctx.fillStyle='#B82818'; ctx.fillRect(x-6,y-9,12,3); ctx.fillRect(x-6,y-11,12,2);
+      ctx.fillStyle='#8A1616'; ctx.fillRect(x-4,y-14,8,3); ctx.fillRect(x-4,y-16,8,2);
+      ctx.fillStyle='#F8B800'; ctx.fillRect(x-1,y-8,2,4);
+      break;
+    case 'rocket':
+      ctx.fillStyle='#E8E8E8'; ctx.fillRect(x-3,y-16,6,14);
+      ctx.fillStyle='#D82800'; ctx.fillRect(x-3,y-16,6,3); ctx.fillRect(x-4,y-4,2,3); ctx.fillRect(x+2,y-4,2,3);
+      ctx.fillStyle='#3CBCFC'; ctx.fillRect(x-2,y-11,4,3);
+      { const fl=(Date.now()/150|0)%2; ctx.fillStyle=fl?'#F8B800':'#F85818'; ctx.fillRect(x-2,y-2,4,2+fl); }
+      break;
     case 'fountain':
     case 'goldfountain':{
       const gold=id==='goldfountain';
@@ -914,6 +986,7 @@ function drawDecor(){
   for(const it of state.decor.items){
     const x=Math.round(it.x*VW),y=Math.round(it.y*VH);
     drawDecorItem(it.id,x,y,night);
+    if(it.id==='peacock'&&Date.now()<peacockCharmT&&Math.random()<0.15&&particles.length<90){particles.push({x:x+(Math.random()*24-12),y:y-16+(Math.random()*10-5),vx:0,vy:-0.5,gravity:0,life:0.8,color:'#F8D800',size:1});}
     if((it.id==='fountain'||it.id==='goldfountain')&&now-decorFxTimer>260&&particles.length<90){
       decorFxTimer=now;
       const gold=it.id==='goldfountain';
@@ -964,17 +1037,18 @@ function showDecorCancel(show){
     el.id='decorCancel';
     el.style.cssText='position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#D82800;border:3px solid #FCFCFC;padding:10px 18px;font-size:10px;font-weight:bold;z-index:60;display:none;font-family:monospace;box-shadow:3px 3px 0 #000;color:#FCFCFC;cursor:pointer';
     el.textContent='❌ ОТМЕНА';
-    el.onclick=()=>{decorPlacing=null;showDecorCancel(false);};
+    el.onclick=()=>{if(decorPlacing&&decorPlacing.held){state.decor.items.push(decorPlacing.held);save();}decorPlacing=null;showDecorCancel(false);};
     document.body.appendChild(el);
   }
   el.style.display=show?'block':'none';
 }
 
 function startDecorPlacement(id,index){
-  if(state.decor.items.length>=DECOR_MAX&&(index===undefined||index<0)){toast('Сад заполнен: '+DECOR_MAX+'/'+DECOR_MAX);return;}
-  decorPlacing={id,index:(index===undefined?-1:index)};
-  const it=index>=0?state.decor.items[index]:null;
-  decorGhost.fx=it?it.x:0.5;decorGhost.fy=it?it.y:0.86;
+  if(state.decor.items.length>=DECOR_MAX&&index===undefined){toast('Сад заполнен: '+DECOR_MAX+'/'+DECOR_MAX);return;}
+  let held=null;
+  if(index!==undefined&&index>=0&&state.decor.items[index]){held=state.decor.items[index];state.decor.items.splice(index,1);}
+  decorPlacing={id:id,index:index===undefined?-1:index,held:held};
+  decorGhost.fx=held?held.x:0.5;decorGhost.fy=held?held.y:0.86;
   decorGhost.valid=decorValidPos(decorGhost.fx,decorGhost.fy);
   menuYield = false;
   closeModal('shopModal');closeModal('decorMenuModal');
@@ -995,12 +1069,11 @@ function confirmDecorPlacement(){
   if(!decorGhost.valid){
     const near=findNearestValidPos(decorGhost.fx,decorGhost.fy);
     if(near){decorGhost.fx=near.fx;decorGhost.fy=near.fy;toast('✨ Поставили в соседнее свободное место');}
-    else{toast('❌ Рядом нет места — попробуй дорожку');sfx('error');decorPlacing=null;showDecorCancel(false);return;}
+    else{toast('❌ Рядом нет места');sfx('error');if(decorPlacing.held){state.decor.items.push(decorPlacing.held);save();}decorPlacing=null;showDecorCancel(false);return;}
   }
   const p=decorPlacing;
-  if(p.index>=0){
-    state.decor.items[p.index].x=decorGhost.fx;
-    state.decor.items[p.index].y=decorGhost.fy;
+  if(p.held||p.index>=0){
+    state.decor.items.push({id:p.id,x:decorGhost.fx,y:decorGhost.fy});
     toast('🎀 Перемещено!');
   }else{
     state.decor.items.push({id:p.id,x:decorGhost.fx,y:decorGhost.fy});
@@ -1022,12 +1095,16 @@ function openDecorMenu(index){
     m=document.createElement('div');m.id='decorMenuModal';m.className='modal';
     m.innerHTML='<div class="modal-content" style="max-width:320px">'
       +'<h2 id="dmTitle"></h2>'
+      +'<button class="claim-all-btn" id="dmCharm" style="display:none;background:linear-gradient(90deg,#6844FC,#A800A8)">✨ РИТУАЛ</button>'
       +'<button class="claim-all-btn" id="dmMove">↔️ ПЕРЕМЕСТИТЬ</button>'
       +'<button class="close-btn" id="dmRemove">🗑 УБРАТЬ В ИНВЕНТАРЬ</button>'
       +'<button class="close-btn" style="background:#3C3C3C" onclick="closeModal(\'decorMenuModal\')">ОТМЕНА</button></div>';
     document.body.appendChild(m);
   }
   document.getElementById('dmTitle').textContent=D.icon+' '+D.name;
+  const _chBtn=document.getElementById('dmCharm');
+  if(CHARM_DEFS[it.id]&&charmAvailable(it.id)){_chBtn.style.display='block';_chBtn.textContent='✨ '+CHARM_DEFS[it.id].name;_chBtn.onclick=()=>claimCharm(it.id);}
+  else _chBtn.style.display='none';
   document.getElementById('dmMove').onclick=()=>startDecorPlacement(it.id,index);
   document.getElementById('dmRemove').onclick=()=>{
     state.decor.owned.push(it.id);
@@ -1042,7 +1119,7 @@ let shopTab='plants';
 function setShopTab(t){
   shopTab=t;
   syncShopTabs();
-  if(t==='plants')renderShopPlants();else if(t==='skins')renderShopSkins();else renderShopDecor();
+  if(t==='plants')renderShopPlants();else if(t==='skins')renderShopSkins();else if(t==='lux')renderLuxury();else renderShopDecor();
 }
 function syncShopTabs(){
   const p=document.getElementById('shopTabPlants'),dc=document.getElementById('shopTabDecor');
@@ -1050,6 +1127,8 @@ function syncShopTabs(){
   if(dc)dc.classList.toggle('active',shopTab==='decor');
   const sk=document.getElementById('shopTabSkins');
   if(sk)sk.classList.toggle('active',shopTab==='skins');
+  const lx=document.getElementById('shopTabLux');
+  if(lx)lx.classList.toggle('active',shopTab==='lux');
 }
 function renderShopDecor(){
   syncShopTabs();
@@ -1060,7 +1139,7 @@ function renderShopDecor(){
   list.appendChild(hdr);
   Object.keys(DECOR).forEach(id=>{
     const D=DECOR[id];
-    if(D.stars||D.event)return;
+    if(D.stars||D.event||D.luxury)return;
     const ownedCount=state.decor.owned.filter(x=>x===id).length;
     const placedCount=state.decor.items.filter(it=>it.id===id).length;
     const total=ownedCount+placedCount;
@@ -1197,7 +1276,7 @@ const GH_COSTS = [0, 50000, 150000, 400000, 1000000];
 const OBS_COSTS = [0, 200000000, 600000000, 1500000000, 4000000000];
 const PREMIUM_ITEMS = [
   {id:'tree', icon:'💰', name:'Денежное дерево', price:'199 ₽', desc:'+500 × твой уровень монет каждую минуту, навсегда'},
-  {id:'clover', icon:'🍀', name:'Клевер удачи', price:'149 ₽', desc:'+3% к шансу золотых семян, навсегда'},
+  {id:'clover', icon:'🍀', name:'Клевер удачи', price:'149 ₽', desc:'+2% к шансу золотых семян, навсегда'},
   {id:'unicorn', icon:'🦄', name:'Питомец Единорог', price:'299 ₽', desc:'Собирает 2 грядки и поливает 2 каждые 12 сек'},
   {id:'map', icon:'🗺️', name:'Карта сокровищ', price:'249 ₽', desc:'Сундук каждый день: 150–3000 монет, 10% — золотое семя'},
   {id:'rainbow', icon:'🌈', name:'Радужный скин', price:'99 ₽', desc:'Эксклюзивный скин, только для премиум-игроков'}
@@ -1287,6 +1366,8 @@ function defaultState() {
     plotSkinsOwned:['classic'],
     event:{snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},
     visits:{day:'',count:0,done:{}},
+    luxury:{week:'',bought:[]},
+    charms:{day:'',crystal:false,goldfountain:false,peacock:false,rocket:false},
     ads:{watched:0},
     adBoosts:{coinUntil:0,growUntil:0},
     tgTasks:{coins:0,double:0,grow:0,water:0,sub:false,subClicked:false},
@@ -1350,7 +1431,9 @@ function load() {
       timeGuard:Object.assign(def.timeGuard,data.timeGuard||{}),
       decor:Object.assign({owned:[],items:[]},data.decor||{}),
       event:Object.assign({snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},data.event||{}),
-      visits:Object.assign({day:'',count:0,done:{}},data.visits||{})
+      visits:Object.assign({day:'',count:0,done:{}},data.visits||{}),
+      luxury:Object.assign({week:'',bought:[]},data.luxury||{}),
+      charms:Object.assign({day:'',crystal:false,goldfountain:false,peacock:false,rocket:false},data.charms||{})
     });
     if (!Array.isArray(merged.plots) || merged.plots.length !== PLOT_COUNT) {
       merged.plots = Array.from({length:PLOT_COUNT},()=>({seed:null,progress:0,golden:false}));
@@ -1409,7 +1492,7 @@ function nightMult() { return isNight() ? 1.5 : 1.0; }
 function nightCoinMult() { return isNight() ? 1.2 : 1.0; }
 function rewardMult() { return (1 + state.upgrades.reward * 0.12) * currentWeather().coinMult * prestigeMult() * prestigeCoinBonus() * nightCoinMult() * aquaBonus() * (isGoldenHour() ? 2 : 1) * ((state.adBoosts && Date.now() < (state.adBoosts.coinUntil || 0)) ? 2 : 1); }
 function speedMult() { return (1 + state.upgrades.speed * 0.08) * prestigeGrowBonus() * ((state.adBoosts && Date.now() < (state.adBoosts.growUntil || 0)) ? 2 : 1); }
-function goldenChance() { return 0.01 + state.upgrades.luck * 0.01 + (state.prestigePurchases.luck || 0) * 0.05 + ((state.premium && state.premium.owned.includes('clover')) ? 0.03 : 0); }
+function goldenChance() { return 0.01 + state.upgrades.luck * 0.01 + (state.prestigePurchases.luck || 0) * 0.05 + ((state.prestige && state.premium && state.premium.owned.includes('clover')) ? 0.02 : 0); }
 function seasonBoost(id) { return currentSeason().boost.includes(id) ? 1.5 : 1.0; }
 function xpForLevel(lvl) { return Math.round(10 * Math.pow(lvl, 1.8)); }
 function getEventBonus(id) { if (!state.eventActive || Date.now() > state.eventEnds) return 1; if (state.eventActive.plant === id) return state.eventActive.mult; return 1; }
@@ -1491,14 +1574,14 @@ function applyOfflineGrowth() {
   if (awayMs < 3 * 60000) return;
   const effSec = Math.min(awayMs, MAX_OFFLINE_MS) / 1000;
   // насколько усердно питомец работал без тебя
-  let rate = 0.2, petLabel = 'Без питомца сад рос сам по себе';
+  let rate = 0.15, petLabel = 'Без питомца сад рос сам по себе';
   const ap = state.activePet;
   if (ap && PETS[ap]) {
     const ab = PETS[ap].ability;
-    if (ab === 'all3') { rate = 0.6; petLabel = PETS[ap].name + ' трудился на полную!'; }
-    else if (ab === 'all2' || ab === 'golden') { rate = 0.5; petLabel = PETS[ap].name + ' усердно собирал урожай'; }
-    else if (ab === 'all' || ab === 'harvest') { rate = 0.4; petLabel = PETS[ap].name + ' собирал урожай'; }
-    else { rate = 0.3; petLabel = PETS[ap].name + ' присматривал за садом'; }
+    if (ab === 'all3') { rate = 0.45; petLabel = PETS[ap].name + ' трудился на полную!'; }
+    else if (ab === 'all2' || ab === 'golden') { rate = 0.38; petLabel = PETS[ap].name + ' усердно собирал урожай'; }
+    else if (ab === 'all' || ab === 'harvest') { rate = 0.32; petLabel = PETS[ap].name + ' собирал урожай'; }
+    else { rate = 0.25; petLabel = PETS[ap].name + ' присматривал за садом'; }
   }
   let earned = 0, cycles = 0, grown = 0;
   for (const pl of state.plots) {
@@ -1509,7 +1592,7 @@ function applyOfflineGrowth() {
     const c = Math.floor(effSec / growSec);
     if (c > 0) {
       let r = plant.reward * c * rate;
-      if (pl.golden) r *= 10;
+      if (pl.golden) r *= 7;
       earned += r; cycles += c;
       pl.progress = Math.min(100, ((effSec % growSec) / growSec) * 100);
     } else {
@@ -1614,7 +1697,7 @@ function harvest(i, quiet) {
   const plant = PLANTS[p.seed];
   if (!plant) return;
   let earn = Math.round(plant.reward * rewardMult() * getEventBonus(p.seed));
-  if (p.golden) { earn *= 10; state.stats.totalGolden++; }
+  if (p.golden) { earn *= 7; state.stats.totalGolden++; }
   if (!quiet) toast(`+${earn.toLocaleString('ru-RU')}`);
   if (!quiet) { const L = plotLayout[i]; if (L) flyCoins(L.cx, L.cy, earn); }
   state.coins += earn;
@@ -2516,6 +2599,7 @@ function render() {
       drawBackground(); drawFence();
       for (let i = 0; i < plotLayout.length; i++) drawPlot(plotLayout[i], i);
       drawXmasTree();
+      drawTreeGifts();
       drawDecor();
       drawDecorGhost();
       plotSkinFx();
@@ -3335,6 +3419,7 @@ function handlePointer(cx, cy) {
       if (Math.abs(vx - gxx) < 17 && Math.abs(vy - g.y) < 17) { catchGift(gi); return -1; }
     }
   }
+  if(treeGiftTap(vx,vy))return -1;
   if (state.bossActive && vy >= 15 && vy <= 23) { waterBoss(); sfx('water'); vibrate(5); return -1; }
   if (isXmasTime()) {
     const tX = Math.round(VW*0.12), tY = Math.round(VH*0.42);
@@ -4022,7 +4107,7 @@ document.getElementById('renameSaveBtn').onclick = () => {
 
 // ============= МАГАЗИН =============
 function openShop() {
-  if (shopTab === 'plants') renderShopPlants(); else if (shopTab === 'skins') renderShopSkins(); else renderShopDecor();
+  if (shopTab === 'plants') renderShopPlants(); else if (shopTab === 'skins') renderShopSkins(); else if (shopTab === 'lux') renderLuxury(); else renderShopDecor();
 }
 function renderShopPlants() {
   const list = document.getElementById('shopList'); list.innerHTML = '';
@@ -4191,6 +4276,137 @@ function drawGifts() {
   }
 }
 
+
+
+// ===================== ЛАВКА РОСКОШИ (v51.36) =====================
+const LUXURY_ITEMS = [
+  {id:'crystal', icon:'💎', name:'Хрусталь',      price:1000000,  desc:'Светящийся кристалл — редкость недели'},
+  {id:'clock',   icon:'🕰️', name:'Старинные часы', price:8000000,  desc:'Не тикают. Зато как красиво!'},
+  {id:'swan',    icon:'🦢', name:'Лебедь',         price:15000000, desc:'Белоснежный красавец'},
+  {id:'peacock', icon:'🦚', name:'Павлин',         price:10000000, desc:'Хвост переливается всеми цветами'},
+  {id:'pagoda',  icon:'⛩️', name:'Пагода',         price:30000000, desc:'Миниатюрная восточная башня'},
+  {id:'rocket',  icon:'🚀', name:'Ракета',         price:50000000, desc:'Садовая ракета. Да, она светится'}
+];
+function luxWeekNum(){ const d=new Date(); return Math.floor((d - new Date(d.getFullYear(),0,1)) / 6048e5); }
+function currentLuxury() {
+  let x = luxWeekNum() * 7 + 3;
+  const pool = LUXURY_ITEMS.slice(); const out = [];
+  while (out.length < 3 && pool.length) {
+    x = (x * 9301 + 49297) % 233280;
+    out.push(pool.splice(x % pool.length, 1)[0]);
+  }
+  return out;
+}
+function renderLuxury() {
+  syncShopTabs();
+  const list = document.getElementById('shopList'); list.innerHTML = '';
+  if (!state.luxury) state.luxury = {week:'', bought:[]};
+  const wn = String(luxWeekNum());
+  if (state.luxury.week !== wn) { state.luxury.week = wn; state.luxury.bought = []; save(); }
+  const hdr = document.createElement('div');
+  hdr.className = 'shop-section';
+  hdr.innerHTML = '💎 ЛАВКА РОСКОШИ <span class="shop-section-sub">эксклюзивы недели ' + wn + ' · потом исчезнут</span>';
+  list.appendChild(hdr);
+  currentLuxury().forEach(it => {
+    const owned = state.decor.owned.includes(it.id) || state.luxury.bought.includes(it.id);
+    const can = state.coins >= it.price;
+    const div = document.createElement('div');
+    div.className = 'shop-item legendary';
+    div.innerHTML = '<span class="emoji">' + it.icon + '</span><div class="info"><div class="name">' + it.name + ' ' + (owned ? '<span class="owned-pill">✓ В КОЛЛЕКЦИИ</span>' : '') + '</div><div class="price">' + it.price.toLocaleString('ru-RU') + '💰</div><div class="sub">' + it.desc + '</div></div><button ' + (owned || !can ? 'disabled' : '') + '>' + (owned ? '✓' : 'КУПИТЬ') + '</button>';
+    if (!owned) div.querySelector('button').onclick = () => buyLuxury(it);
+    list.appendChild(div);
+  });
+  const hint = document.createElement('div');
+  hint.className = 'shop-item'; hint.style.fontSize = '6px';
+  hint.innerHTML = '<div class="sub">💡 Ассортимент меняется каждую неделю. Пропустил — жди следующего шанса целый год?</div>';
+  list.appendChild(hint);
+  document.getElementById('shopModal').classList.add('active');
+}
+function buyLuxury(it) {
+  if (state.coins < it.price || state.luxury.bought.includes(it.id)) return;
+  state.coins -= it.price;
+  state.decor.owned.push(it.id);
+  state.luxury.bought.push(it.id);
+  toast('💎 Куплено: ' + it.name + '!');
+  sfx('levelup'); vibrate([30, 60, 30]);
+  updateHUD(); save(); renderLuxury();
+  setTimeout(() => { closeModal('shopModal'); startDecorPlacement(it.id); }, 500);
+}
+
+
+// ===================== ПОДАРКИ ПОД ЁЛКОЙ + РИТУАЛЫ (v51.37) =====================
+function treeCx(){return Math.min(Math.max(Math.round(VW*0.12),17),Math.max(17,VW-17));}
+function drawTreeGifts(){
+  if(!isXmasTime()||!state.xmasTree||(state.xmasTree.level||0)<=0)return;
+  if(!state.xmasTree.gifts)state.xmasTree.gifts={day:'',claimed:0};
+  const today=new Date().toISOString().slice(0,10);
+  if(state.xmasTree.gifts.day!==today)return;
+  const n=Math.min(5,state.xmasTree.level)-state.xmasTree.gifts.claimed;
+  if(n<=0)return;
+  const cx=treeCx(),gy=Math.floor(VH*0.42);
+  for(let i=0;i<n;i++){
+    const gx=cx-14+i*8;
+    const bob=Math.round(Math.sin(Date.now()/300+i*1.3)*1.5);
+    ctx.fillStyle='rgba(248,216,0,'+(0.25+0.15*Math.sin(Date.now()/250+i))+')';
+    ctx.fillRect(gx-1,gy-9+bob,8,9);
+    ctx.fillStyle=['#D82800','#0078F8','#00A800','#6844FC','#F85898'][i%5];
+    ctx.fillRect(gx,gy-6+bob,6,5);
+    ctx.fillStyle='#F8B800';ctx.fillRect(gx+2,gy-6+bob,1,5);ctx.fillRect(gx,gy-4+bob,6,1);
+  }
+}
+function treeGiftTap(vx,vy){
+  const lvl=state.xmasTree?(state.xmasTree.level||0):0;
+  if(!isXmasTime()||lvl<=0)return false;
+  if(!state.xmasTree.gifts)state.xmasTree.gifts={day:'',claimed:0};
+  const today=new Date().toISOString().slice(0,10);
+  if(state.xmasTree.gifts.day!==today){state.xmasTree.gifts.day=today;state.xmasTree.gifts.claimed=0;}
+  const cx=treeCx(),gy=Math.floor(VH*0.42);
+  if(vx<cx-22||vx>cx+22||vy<gy-10||vy>gy+14)return false;
+  if(state.xmasTree.gifts.claimed>=Math.min(5,lvl)){toast('🎁 Завтра будут новые подарки!');return true;}
+  state.xmasTree.gifts.claimed++;
+  let coins=150*state.level;
+  if(lvl>=4)coins*=2;
+  state.coins+=coins;state.stats.totalEarned+=coins;state.stats.weeklyEarned+=coins;
+  let extra='';
+  if(nyEventActive()){
+    let snow=0;
+    if(lvl>=2&&Math.random()<0.4)snow+=3+Math.floor(Math.random()*3);
+    if(lvl>=5)snow+=10;
+    if(snow){state.event.snow+=snow;extra+=' +'+snow+' ❄';}
+  }
+  if(lvl>=3&&Math.random()<0.10){
+    for(let i=0;i<currentPlotsCount();i++){const pl=state.plots[i];if(pl&&!pl.seed){pl.seed='golden';pl.progress=0;extra+=' + ЗОЛОТОЕ СЕМЯ!';break;}}
+  }
+  toast('🎁 +'+coins.toLocaleString('ru-RU')+extra);
+  for(let k=0;k<12;k++)particles.push({x:cx+(Math.random()*30-15),y:gy-6,vx:Math.random()*2-1,vy:-1-Math.random()*2,gravity:0.09,life:0.8,color:['#FCFCFC','#F8D800','#F83800','#58D8FC'][k%4],size:1+Math.floor(Math.random()*2)});
+  sfx('reward');vibrate([20,40,20]);updateHUD();save();
+  return true;
+}
+const CHARM_DEFS={
+  crystal:{name:'Хрусталь сияет'},
+  goldfountain:{name:'Золотая монетка'},
+  peacock:{name:'Павлин хвастается'},
+  rocket:{name:'Запуск ракеты'}
+};
+let peacockCharmT=0;
+function charmAvailable(id){
+  if(!state.charms)state.charms={day:'',crystal:false,goldfountain:false,peacock:false,rocket:false};
+  const today=new Date().toISOString().slice(0,10);
+  if(state.charms.day!==today){state.charms.day=today;state.charms.crystal=false;state.charms.goldfountain=false;state.charms.peacock=false;state.charms.rocket=false;save();}
+  return !state.charms[id];
+}
+function claimCharm(id){
+  if(!charmAvailable(id)){toast('✨ Уже было сегодня — загляни завтра!');return;}
+  state.charms[id]=true;
+  let msg='';
+  if(id==='crystal'){if(nyEventActive()){state.event.snow+=1;msg='+1 ❄';}else{state.coins+=1000;msg='+1 000';}}
+  else if(id==='goldfountain'){const g=Math.max(1000,Math.floor(state.coins*0.001));state.coins+=g;state.stats.totalEarned+=g;msg='+'+g.toLocaleString('ru-RU')+' монет';}
+  else if(id==='peacock'){const g=250*state.level;state.coins+=g;state.stats.totalEarned+=g;msg='+'+g.toLocaleString('ru-RU')+' монет';peacockCharmT=Date.now()+2500;}
+  else if(id==='rocket'){if(nyEventActive()){state.event.snow+=5;msg='+5 ❄';}else{state.coins+=2500;msg='+2 500';}}
+  sfx('reward');vibrate([20,40,20]);updateHUD();save();
+  toast('✨ '+msg+'!');
+  closeModal('decorMenuModal');
+}
 
 // ===================== ВИЗИТЫ К СОСЕДЯМ (v51.31) =====================
 const VISITS_PER_DAY = 5;
@@ -6075,6 +6291,7 @@ window.addEventListener('popstate', () => {
     setInterval(trySpawnBoss, 1800000);
     setInterval(eventTick, 30000);
     eventTick();
+    if (state.decor && state.decor.items) state.decor.items = state.decor.items.filter(it => it && DECOR[it.id]);
     checkVisitWaters();
     setInterval(checkVisitWaters, 120000);
     checkGrants();
