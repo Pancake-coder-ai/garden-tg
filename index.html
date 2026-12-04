@@ -1206,7 +1206,8 @@ function renderShopDecor(){
   list.appendChild(_fwd);
   Object.keys(DECOR).forEach(id=>{
     const D=DECOR[id];
-    if(D.stars||D.event||D.luxury||D.pass)return;
+    const _invN=state.decor.owned.filter(x=>x===id).length;
+    if((D.stars||D.event||D.luxury||D.pass)&&_invN===0)return; // показываем только при свободной копии в инвентаре
     const ownedCount=state.decor.owned.filter(x=>x===id).length;
     const placedCount=state.decor.items.filter(it=>it.id===id).length;
     const total=ownedCount+placedCount;
@@ -4413,12 +4414,20 @@ function renderLuxury() {
   hdr.innerHTML = '💎 ЛАВКА РОСКОШИ <span class="shop-section-sub">эксклюзивы недели ' + wn + ' · потом исчезнут</span>';
   list.appendChild(hdr);
   currentLuxury().forEach(it => {
-    const owned = state.decor.owned.includes(it.id) || state.luxury.bought.includes(it.id);
-    const can = state.coins >= it.price;
+    const _inv = state.decor.owned.filter(x=>x===it.id).length;
+    const _bought = state.luxury.bought.includes(it.id);
+    const _can = state.coins >= it.price;
+    const _full = state.decor.items.length >= DECOR_MAX;
     const div = document.createElement('div');
     div.className = 'shop-item legendary';
-    div.innerHTML = '<span class="emoji">' + it.icon + '</span><div class="info"><div class="name">' + it.name + ' ' + (owned ? '<span class="owned-pill">✓ В КОЛЛЕКЦИИ</span>' : '') + '</div><div class="price">' + it.price.toLocaleString('ru-RU') + '💰</div><div class="sub">' + it.desc + '</div></div><button ' + (owned || !can ? 'disabled' : '') + '>' + (owned ? '✓' : 'КУПИТЬ') + '</button>';
-    if (!owned) div.querySelector('button').onclick = () => buyLuxury(it);
+    let _btn;
+    if (_inv > 0) _btn = '<button ' + (_full ? 'disabled' : '') + '>РАЗМЕСТИТЬ</button>';
+    else if (!_bought) _btn = '<button ' + (_can ? '' : 'disabled') + '>КУПИТЬ</button>';
+    else _btn = '<button disabled>✓ В САДУ</button>';
+    div.innerHTML = '<span class="emoji">' + it.icon + '</span><div class="info"><div class="name">' + it.name + ' ' + ((_bought || _inv > 0) ? '<span class="owned-pill">✓ В КОЛЛЕКЦИИ</span>' : '') + '</div><div class="price">' + it.price.toLocaleString('ru-RU') + '💰</div><div class="sub">' + it.desc + '</div></div>' + _btn;
+    const _b = div.querySelector('button');
+    if (_inv > 0 && !_full) _b.onclick = () => { closeModal('shopModal'); startDecorPlacement(it.id); };
+    else if (_inv === 0 && !_bought && _can) _b.onclick = () => buyLuxury(it);
     list.appendChild(div);
   });
   const hint = document.createElement('div');
@@ -5501,7 +5510,7 @@ function buyPremium(id) {
   const _it = PREMIUM_ITEMS.find(x => x.id === id);
   if (_it && !_it.consumable && state.premium.owned.includes(id)) { toast('Уже куплено ✓'); return; }
   if (_it && _it.pet && state.ownedPets.includes(_it.pet)) { toast('Уже в коллекции ✓'); return; }
-  if (_it && _it.decor && state.decor.owned.includes(_it.decor)) { toast('Уже в коллекции ✓'); return; }
+  if (_it && _it.decor && (state.decor.owned.includes(_it.decor) || state.decor.items.some(i2=>i2.id===_it.decor))) { toast('Уже в коллекции ✓'); return; }
   if (_it && _it.plotskin && state.plotSkinsOwned.includes(_it.plotskin)) { toast('Уже в коллекции ✓'); return; }
   if (_it && _it.pass && state.pass && state.pass.premium && state.pass.season === passSeason()) { toast('Уже куплен на этот сезон ✓'); return; }
   if (tgWebApp) { tgBuy(id); return; }
