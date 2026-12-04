@@ -6754,6 +6754,11 @@ window.addEventListener('popstate', () => {
     setInterval(eventTick, 30000);
     eventTick();
     if (state.decor && state.decor.items) state.decor.items = state.decor.items.filter(it => it && DECOR[it.id]);
+    // старые сейвы: обрезаем престиж-апгрейды сверх максимума
+    Object.keys(PRESTIGE_SHOP).forEach(_pid => {
+      const _max = PRESTIGE_SHOP[_pid].max;
+      if ((state.prestigePurchases[_pid] || 0) > _max) state.prestigePurchases[_pid] = _max;
+    });
     checkVisitWaters();
     setInterval(checkVisitWaters, 120000);
     checkGrants();
