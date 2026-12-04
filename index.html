@@ -261,6 +261,31 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 #prestigeBtn{background:linear-gradient(180deg,#8E3CEC 0%,#7A28D8 55%,#5E1CB0 100%)}
 .btn-badge.show{display:flex;animation:badgePop 0.35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes badgePop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* ===== ПРОПУСК v2 ===== */
+.pass-progress{height:12px;background:#000;border:2px solid #F8B800;margin:8px 0;overflow:hidden}
+.pass-progress>div{height:100%;width:0%;background:linear-gradient(90deg,#C8A018,#F8D800,#FCFC54);transition:width .4s;box-shadow:0 0 10px rgba(248,184,0,.6)}
+.pass-row{display:flex;align-items:center;gap:6px;padding:5px 6px;margin-bottom:4px;background:#141414;border:2px solid #3C3C3C}
+.pass-row.pass-locked{opacity:.5}
+.pass-row.pass-ready{border-color:#F8B800;animation:passPulse 1.4s ease-in-out infinite}
+@keyframes passPulse{0%,100%{box-shadow:0 0 3px rgba(248,184,0,.3)}50%{box-shadow:0 0 14px rgba(248,184,0,.85)}}
+.pass-lvl{flex:0 0 26px;height:26px;display:flex;align-items:center;justify-content:center;background:#000;border:2px solid #7C7C7C;color:#F8B800;font-size:9px;font-weight:bold}
+.pass-row.pass-ready .pass-lvl{border-color:#F8B800}
+.pass-rewards{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pass-chip{font-size:6px;padding:3px 5px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-free{background:#241c00;border:1px solid #C8A018;color:#F8D800}
+.chip-prem{background:#140b2e;border:1px solid #6844FC;color:#BCB0FC}
+.chip-done{opacity:.55;border-color:#00A800}
+.pass-btns{flex:0 0 auto;display:flex;align-items:center;gap:3px}
+.pass-claim{padding:6px 8px;border:2px solid #000;background:#F8B800;color:#000;font-weight:bold;font-size:7px;cursor:pointer;font-family:monospace}
+.pass-claim.prem{background:#6844FC;color:#fff}
+.pass-claim:active{transform:translateY(1px)}
+.pass-ok{font-size:10px;opacity:.6;padding:0 4px}
+
+.pass-topbar{position:sticky;top:-12px;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:8px 4px;margin:-12px -12px 6px;background:#141414;border-bottom:3px solid #F8B800}
+
+.pass-intro{font-size:7px;line-height:1.7;color:#A4E4FC;background:#000;border:2px solid #3C3C3C;padding:7px;margin:6px 0;text-align:center;font-family:monospace}
+.pass-intro b{color:#F8B800}
 </style>
 </head>
 <body>
@@ -480,6 +505,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
     <button class="menu-btn menu-play" id="menuPlayBtn">▶ ИГРАТЬ</button>
     <button class="menu-btn menu-xmas" id="menuXmasBtn" style="display:none">🎄 НОВОГОДНИЙ КАЛЕНДАРЬ<span class="lock-badge" id="xmasBadge" style="background:#00A800;display:none">🎁</span></button>
     <button class="menu-btn menu-ny" id="menuNyBtn" style="display:none">🎁 СНЕЖНАЯ ПОЧТА <span id="menuNySnow"></span></button>
+    <button class="menu-btn" id="menuPassBtn" style="background:linear-gradient(90deg,#C8A018,#F8D800,#C8A018);background-size:200% 100%;animation:premiumFlow 4s linear infinite;color:#000;text-shadow:1px 1px 0 rgba(255,255,255,.4)">🎫 ПРОПУСК <span id="menuPassLvl"></span></button>
     <button class="menu-btn menu-premium" id="menuPremiumBtn" style="display:none">💎 ПРЕМИУМ<span class="lock-badge" style="background:#F8B800;color:#000;border-color:#000">NEW</span></button>
     <div class="menu-label">— ДРУЗЬЯ И НАГРАДЫ —</div>
     <div class="menu-grid">
@@ -664,6 +690,10 @@ const PETS = {
   dragon:{id:'dragon',name:'Дракон',icon:'🐲',price:2000000,desc:'Всё вместе',ability:'all',interval:10},
   golddragon:{id:'golddragon',name:'Золотой дракон',icon:'🐉',price:0,premium:true,desc:'Собирает 2 и поливает 2. Эксклюзив премиума!',ability:'all2',interval:10},
   rainbowdragon:{id:'rainbowdragon',name:'Радужный дракон',icon:'🌈',price:0,premium:true,desc:'Собирает 3 и поливает 3! Эксклюзив премиума!',ability:'all3',interval:8}
+,
+  phoenix:{id:'phoenix',name:'Феникс',icon:'🔥',price:0,premium:true,desc:'Возрождается и собирает 3! Эксклюзив пропуска',ability:'all3',interval:7}
+,
+  gardencat:{id:'gardencat',name:'Садовый кот',icon:'🐈',price:0,premium:false,chain:true,desc:'Эксклюзив «Цепочки садовода». Не продаётся!',ability:'all',interval:12}
 };
 const SEASONS = [
   {id:'spring',name:'Весна',icon:'🌸',boost:['carrot','rose','sakura']},
@@ -713,10 +743,11 @@ const DECOR = {
   swan:{icon:'🦢',name:'Лебедь',price:0,desc:'Белоснежный красавец',luxury:true},
   peacock:{icon:'🦚',name:'Павлин',price:0,desc:'Гордый переливающийся хвост',luxury:true},
   pagoda:{icon:'⛩️',name:'Пагода',price:0,desc:'Восточная мини-башня',luxury:true},
-  rocket:{icon:'🚀',name:'Ракета',price:0,desc:'Мерцает пламенем',luxury:true}
+  rocket:{icon:'🚀',name:'Ракета',price:0,desc:'Мерцает пламенем',luxury:true},
+  passfir:{icon:'🎄',name:'Пихта чемпиона',price:0,desc:'Золотая пихта — эксклюзив пропуска',pass:true}
 };
 const DECOR_MAX=12;
-const DECOR_HW={bush:10,mush:8,tulip:11,stone:9,lamp:3,snowman:8,minitree:11,fountain:11,deer:9,goldfountain:11,sled:12,giftpile:10,goldendeer:9,crystal:8,clock:6,swan:10,peacock:11,pagoda:10,rocket:7};
+const DECOR_HW={bush:10,mush:8,tulip:11,stone:9,lamp:3,snowman:8,minitree:11,fountain:11,deer:9,goldfountain:11,sled:12,giftpile:10,goldendeer:9,crystal:8,clock:6,swan:10,peacock:11,pagoda:10,rocket:7,passfir:9};
 function decorScale(){const sc=VW/110;return sc>=1?1:(sc<=0.55?0.55:sc);}
 
 // ===================== ОБЛИКИ ГРЯДОК (v51.27) =====================
@@ -728,7 +759,8 @@ const PLOT_SKINS = {
   gold:   {base:'#3A2E00',top:'#C8A018',row:'#241c00',pebble:'#F8D800',tuft:'#E8D858',snow:null},
   marble: {base:'#B8BEC6',top:'#E8ECF0',row:'#8A9098',pebble:'#F8F8F8',tuft:'#58D854',snow:null},
   lava:   {base:'#3C1410',top:'#8A2818',row:'#200806',pebble:'#F85818',tuft:'#F8A058',snow:null},
-  cosmic: {base:'#140B2E',top:'#3C1E78',row:'#0A0618',pebble:'#F8D800',tuft:'#3CBCFC',snow:null}
+  cosmic: {base:'#140B2E',top:'#3C1E78',row:'#0A0618',pebble:'#F8D800',tuft:'#3CBCFC',snow:null},
+  champion: {base:'#241436',top:'#6E3B9C',row:'#140A20',pebble:'#F8D800',tuft:'#F878F8',snow:null}
 };
 const SKINS_META = {
   classic:{name:'Классика',   icon:'🟫', price:0},
@@ -738,7 +770,8 @@ const SKINS_META = {
   gold:   {name:'Золотые',    icon:'🏆', price:0, stars:49},
   marble: {name:'Мраморные',  icon:'🏛️', price:500000},
   lava:   {name:'Лавовые',    icon:'🌋', price:2000000},
-  cosmic: {name:'Космические',icon:'🌌', price:10000000}
+  cosmic: {name:'Космические',icon:'🌌', price:10000000},
+  champion: {name:'Чемпионские',icon:'🏆', price:0, pass:true}
 };
 function applyPlotSkin(id) {
   if (!state.plotSkinsOwned.includes(id)) return;
@@ -797,6 +830,7 @@ function renderShopSkins() {
     div.className = 'shop-item' + (id === 'gold' ? ' legendary' : id === 'frost' ? ' epic' : '');
     let btn;
     if (active) btn = '<button disabled>✓ ВЫБРАН</button>';
+    else if (M.pass) btn = '<button>🎫</button>';
     else if (M.event) btn = '<button disabled>🎄 ИВЕНТ</button>';
     else if (M.stars) btn = '<button>⭐' + M.stars + '</button>';
     else if (owned) btn = '<button>ВЫБРАТЬ</button>';
@@ -809,7 +843,7 @@ function renderShopSkins() {
     div.insertBefore(cv, div.querySelector('.info').nextSibling);
     div.querySelector('button').onclick = () => {
       if (active) return;
-      if (M.stars) { closeModal('shopModal'); openPremium(); return; }
+      if (M.stars || M.pass) { closeModal('shopModal'); if (M.pass) openPass(); else openPremium(); return; }
       if (owned) { applyPlotSkin(id); renderShopSkins(); return; }
       if (state.coins >= M.price) {
         state.coins -= M.price;
@@ -965,6 +999,21 @@ function drawDecorItem(id,x,y,night,alpha){
       ctx.fillStyle='#3CBCFC'; ctx.fillRect(x-2,y-11,4,3);
       { const fl=(Date.now()/150|0)%2; ctx.fillStyle=fl?'#F8B800':'#F85818'; ctx.fillRect(x-2,y-2,4,2+fl); }
       break;
+    case 'passfir': {
+      ctx.fillStyle='#8A6A10'; ctx.fillRect(x-2, y-6, 4, 6);
+      const tiers=[[5,4],[8,5],[11,6]]; let ty=y-6;
+      for (let ti=0; ti<3; ti++) {
+        const hw=tiers[ti][0], h=tiers[ti][1];
+        for (let r=0; r<h; r++) {
+          const w=Math.max(1, Math.round(hw*(1-r/h)));
+          ctx.fillStyle='#C8A018'; ctx.fillRect(x-w, ty-h+r, w*2, 1);
+        }
+        ctx.fillStyle='#F8D800'; ctx.fillRect(x-hw, ty-h, hw*2, 1);
+        ty -= h-1;
+      }
+      sprite(ctx, ['..#..','.###.','#####','.###.','.#.#.'], x-2, ty-7, 1, {'#':'#FCFC54'});
+      break;
+    }
     case 'fountain':
     case 'goldfountain':{
       const gold=id==='goldfountain';
@@ -1137,9 +1186,27 @@ function renderShopDecor(){
   hdr.className='shop-section';
   hdr.innerHTML='🎀 ДЕКОР САДА <span class="shop-section-sub">размещено '+(state.decor?state.decor.items.length:0)+'/'+DECOR_MAX+'</span>';
   list.appendChild(hdr);
+  // 🎁 ПОДАРОК НЕДЕЛИ — бесплатный декор
+  if (!state.freeDecor) state.freeDecor = {week:'', id:''};
+  const _fwn = String(luxWeekNum());
+  const _fpool = ['bush','mush','tulip','stone','lamp','snowman','minitree','fountain'];
+  const _fwid = _fpool[luxWeekNum() % _fpool.length];
+  const _fwclaimed = state.freeDecor.week === _fwn;
+  const _fw = DECOR[_fwid];
+  const _fwd = document.createElement('div');
+  _fwd.className = 'shop-item legendary';
+  _fwd.innerHTML = '<span class="emoji">🎁</span><div class="info"><div class="name">ПОДАРОК НЕДЕЛИ: ' + _fw.name + ' ' + (_fwclaimed ? '<span class="owned-pill">✓ ЗАБРАНО</span>' : '') + '</div><div class="price">БЕСПЛАТНО</div><div class="sub">Каждую неделю новый предмет. Дарим, потому что любим 💚</div></div><button ' + (_fwclaimed ? 'disabled' : '') + '>' + (_fwclaimed ? '✓' : 'ЗАБРАТЬ') + '</button>';
+  if (!_fwclaimed) _fwd.querySelector('button').onclick = () => {
+    state.freeDecor.week = _fwn;
+    state.decor.owned.push(_fwid);
+    toast('🎁 ' + _fw.name + ' — твой бесплатно!');
+    sfx('levelup'); vibrate([30,60,30]); save();
+    closeModal('shopModal'); startDecorPlacement(_fwid);
+  };
+  list.appendChild(_fwd);
   Object.keys(DECOR).forEach(id=>{
     const D=DECOR[id];
-    if(D.stars||D.event||D.luxury)return;
+    if(D.stars||D.event||D.luxury||D.pass)return;
     const ownedCount=state.decor.owned.filter(x=>x===id).length;
     const placedCount=state.decor.items.filter(it=>it.id===id).length;
     const total=ownedCount+placedCount;
@@ -1290,7 +1357,8 @@ const PREMIUM_ITEMS = [
   {id:'decor_goldfountain', icon:'✨', name:'Золотой фонтан', price:49, desc:'Легендарный декор: золотые брызги!', decor:'goldfountain'},
   {id:'skin_gold', icon:'🏆', name:'Золотые грядки', price:49, desc:'Легендарный облик: золотые грядки с искрами!', plotskin:'gold'},
   {id:'snow50', icon:'❄️', name:'+50 снежинок', price:15, desc:'Мешочек снежинок для ивента!', consumable:true},
-  {id:'snowstorm', icon:'🌨️', name:'Снегопад (1 час)', price:19, desc:'Подарки падают вдвое чаще целый час!', consumable:true}];
+  {id:'snowstorm', icon:'🌨️', name:'Снегопад (1 час)', price:19, desc:'Подарки падают вдвое чаще целый час!', consumable:true},
+  {id:'pass_premium', icon:'🎫', name:'Пропуск «Садовод»', price:149, desc:'Премиум-дорожка: награды x3, Феникс и облик чемпиона!', pass:true}];
 const SEASONAL_EVENTS = [
   {id:'gp',name:'Зол.тыква',icon:'🎃✨',plant:'pumpkin',mult:5},
   {id:'rc',name:'Радуж.кристалл',icon:'💎🌈',plant:'crystal',mult:5},
@@ -1368,6 +1436,9 @@ function defaultState() {
     visits:{day:'',count:0,done:{}},
     luxury:{week:'',bought:[]},
     charms:{day:'',crystal:false,goldfountain:false,peacock:false,rocket:false},
+    pass:{season:'',xp:0,premium:false,claimed:[],dDay:'',dBase:{},dDone:[],wWeek:'',wBase:{},wDone:[]},
+    chain:{claimed:[]},
+    freeDecor:{week:'',id:''},
     ads:{watched:0},
     adBoosts:{coinUntil:0,growUntil:0},
     tgTasks:{coins:0,double:0,grow:0,water:0,sub:false,subClicked:false},
@@ -1433,7 +1504,10 @@ function load() {
       event:Object.assign({snow:0,collected:0,giftsToday:0,lastDay:'',nextAt:0,shop:{},caughtTotal:0,stormUntil:0,week:'',weekBase:{},weekQuests:[]},data.event||{}),
       visits:Object.assign({day:'',count:0,done:{}},data.visits||{}),
       luxury:Object.assign({week:'',bought:[]},data.luxury||{}),
-      charms:Object.assign({day:'',crystal:false,goldfountain:false,peacock:false,rocket:false},data.charms||{})
+      charms:Object.assign({day:'',crystal:false,goldfountain:false,peacock:false,rocket:false},data.charms||{}),
+      pass:Object.assign({season:'',xp:0,premium:false,claimed:[],dDay:'',dBase:{},dDone:[],wWeek:'',wBase:{},wDone:[]},data.pass||{}),
+      chain:Object.assign({claimed:[]},data.chain||{}),
+      freeDecor:Object.assign({week:'',id:''},data.freeDecor||{})
     });
     if (!Array.isArray(merged.plots) || merged.plots.length !== PLOT_COUNT) {
       merged.plots = Array.from({length:PLOT_COUNT},()=>({seed:null,progress:0,golden:false}));
@@ -1698,6 +1772,7 @@ function harvest(i, quiet) {
   if (!plant) return;
   let earn = Math.round(plant.reward * rewardMult() * getEventBonus(p.seed));
   if (p.golden) { earn *= 7; state.stats.totalGolden++; }
+  if (typeof addPassXp === 'function') addPassXp(1);
   if (!quiet) toast(`+${earn.toLocaleString('ru-RU')}`);
   if (!quiet) { const L = plotLayout[i]; if (L) flyCoins(L.cx, L.cy, earn); }
   state.coins += earn;
@@ -1865,7 +1940,7 @@ function updatePetSprites(dt) {
     const sp = petSprites[pid];
     sp.phase += dt * 6;
     sp.timer -= dt;
-    const flyer = pid === 'bee' || pid === 'dragon' || pid === 'parrot' || pid === 'golddragon' || pid === 'rainbowdragon';
+    const flyer = pid === 'bee' || pid === 'dragon' || pid === 'parrot' || pid === 'golddragon' || pid === 'rainbowdragon' || pid === 'phoenix';
     if (sp.state === 'walk') {
       let dx = sp.tx - sp.x, dy = sp.ty - sp.y;
       let dist = Math.hypot(dx, dy);
@@ -1879,7 +1954,7 @@ function updatePetSprites(dt) {
         }
       }
       if (sp.state === 'walk' && dist > 0.5) {
-        const speed = flyer ? ((pid === 'dragon' || pid === 'golddragon' || pid === 'rainbowdragon') ? 10 : 16) : 9;
+        const speed = flyer ? ((pid === 'dragon' || pid === 'golddragon' || pid === 'rainbowdragon' || pid === 'phoenix') ? 10 : 16) : 9;
         sp.x += dx / dist * speed * dt;
         sp.y += dy / dist * speed * dt;
         sp.dir = dx >= 0 ? 1 : -1;
@@ -2046,6 +2121,34 @@ function drawPetArt(c, pid, x, y, dir, phase) {
     c.beginPath(); c.moveTo(6, hy); c.quadraticCurveTo(8, -1 + hy, 9, 1 + hy); c.stroke();
     c.fillStyle = 'hsl(' + ((hue + 40) % 360) + ', 90%, 55%)';
     c.fillRect(1, 2 + hy, 1, 2); c.fillRect(4, 2 + hy, 1, 2);
+  } else if (pid === 'phoenix') {
+    const fl = (Date.now() / 200) % 2;
+    const segs = 9;
+    for (let i = segs; i >= 1; i--) {
+      const sx = -i * 2.4;
+      const sy = Math.sin(phase * 0.9 - i * 0.9) * 2.2;
+      c.fillStyle = i % 2 === 0 ? '#F85818' : '#F8B800';
+      c.beginPath(); c.arc(sx, sy, Math.max(1, 2.6 - i * 0.15), 0, Math.PI * 2); c.fill();
+    }
+    const hy = Math.sin(phase * 0.9) * 2.2;
+    c.fillStyle = '#F87800'; c.fillRect(0, -3 + hy, 6, 5);
+    c.fillStyle = '#F8D800'; c.fillRect(4, -1 + hy, 3, 2);
+    c.fillRect(1, -6 + hy, 1, 3); c.fillRect(3, -6 + hy, 1, 3);
+    c.fillStyle = '#F83800'; c.fillRect(4, -2 + hy, 1, 1);
+    c.fillStyle = fl < 1 ? '#F85818' : '#F8D800';
+    c.fillRect(1, 2 + hy, 1, 2); c.fillRect(4, 2 + hy, 1, 2);
+  
+  } else if (pid === 'gardencat') {
+    const tw = Math.sin(phase * 1.2) * 1.5;
+    c.fillStyle = '#E8963C';
+    c.fillRect(-4, -4, 8, 4);
+    c.fillRect(2, -8, 5, 5);
+    c.fillRect(3, -10, 1, 2); c.fillRect(6, -10, 1, 2);
+    c.fillStyle = '#F8C890'; c.fillRect(-1, -3, 3, 3);
+    c.fillStyle = '#B86418'; c.fillRect(-3, -4, 1, 2); c.fillRect(0, -4, 1, 2); c.fillRect(3, -8, 1, 2);
+    c.fillStyle = '#000'; c.fillRect(5, -6, 1, 1);
+    c.fillStyle = '#E8963C'; c.fillRect(-7, -6 + tw * 0.4, 2, 4);
+    c.fillStyle = '#F8B860'; c.fillRect(-8, -8 + tw * 0.6, 2, 3);
   }
   c.restore();
 }
@@ -2060,7 +2163,7 @@ function drawPetSprites() {
     drawPetArt(ctx, pid, sp.x, sp.y, sp.dir, sp.phase);
   });
 }
-let petTick = {dog:0,cat:0,parrot:0,bee:0,fox:0,alien:0,unicorn:0,dragon:0,golddragon:0,rainbowdragon:0};
+let petTick = {dog:0,cat:0,parrot:0,bee:0,fox:0,alien:0,unicorn:0,dragon:0,golddragon:0,rainbowdragon:0,phoenix:0,gardencat:0};
 function processPet(petId, dt) {
   const pet = PETS[petId];
   if (!pet || pet.id === 'none') return;
@@ -4208,6 +4311,7 @@ function eventTick() {
     }
     save();
   }
+  passTick();
   generateNyQuests();
   if (nyGifts.length < 2 && Date.now() > (state.event.nextAt || 0)) {
     spawnGift();
@@ -4227,6 +4331,7 @@ function catchGift(gi) {
   state.event.snow += gain;
   state.event.collected += gain;
   state.event.giftsToday++;
+  if (typeof addPassXp === 'function') addPassXp(2);
   state.event.caughtTotal = (state.event.caughtTotal || 0) + 1;
   if (g.type >= 1) state.event.caughtGolden = (state.event.caughtGolden || 0) + 1;
   const gx = g.x*VW;
@@ -4333,6 +4438,338 @@ function buyLuxury(it) {
   setTimeout(() => { closeModal('shopModal'); startDecorPlacement(it.id); }, 500);
 }
 
+
+
+
+// ===================== ЦЕПОЧКА САДОВОДА + ПОДАРОК НЕДЕЛИ (v51.40) =====================
+const CHAIN_STAGES = [
+  {name:'Первые всходы',     desc:'Собери 50 урожая',            stat:'totalHarvest', target:50,       reward:{coins:2000}},
+  {name:'Золотые руки',        desc:'Заработай 100 000 монет',     stat:'totalEarned',  target:100000,   reward:{coins:5000}},
+  {name:'Усердие',             desc:'Собери 300 урожая',           stat:'totalHarvest', target:300,      reward:{coins:10000}},
+  {name:'Дизайнер',            desc:'Размести 3 декора',         stat:'decorPlaced',  target:3,        reward:{coins:5000}},
+  {name:'Первая миллионная',   desc:'Заработай 1 000 000 монет',   stat:'totalEarned',  target:1000000,  reward:{coins:25000}},
+  {name:'Новый круг',          desc:'Сделай престиж',              stat:'prestige',     target:1,        reward:{stars:2}},
+  {name:'Золотая лихорадка',   desc:'Собери 3 золотых урожая',     stat:'totalGolden',  target:3,        reward:{coins:15000}},
+  {name:'Трудяга',             desc:'Собери 2 000 урожая',         stat:'totalHarvest', target:2000,     reward:{coins:50000}},
+  {name:'Опытный садовод',     desc:'Достигни 10 уровня',          stat:'level',        target:10,       reward:{coins:30000}},
+  {name:'Капитал',             desc:'Заработай 10 000 000 монет', stat:'totalEarned',  target:10000000, reward:{coins:100000}},
+  {name:'Коллекционер декора', desc:'Размести 10 декоров',       stat:'decorPlaced',  target:10,       reward:{coins:25000}},
+  {name:'🏆 ЛЕГЕНДА САДА',     desc:'Сделай 2 престижа',           stat:'prestige',     target:2,        reward:{pet:'gardencat'}}
+];
+function chainStat(st){ if (st === 'prestige') return state.prestige || 0; if (st === 'level') return state.level || 1; return state.stats[st] || 0; }
+function chainRewardText(r) {
+  if (r.coins) return r.coins.toLocaleString('ru-RU') + '💰';
+  if (r.stars) return '+' + r.stars + '⭐';
+  if (r.pet) return '🐈 ПИТОМЕЦ «Садовый кот»!';
+  return '';
+}
+function renderChain() {
+  const box = document.getElementById('passChain');
+  if (!box) return;
+  box.innerHTML = '';
+  const sec = document.createElement('div');
+  sec.className = 'shop-section';
+  sec.innerHTML = '🐾 БОНУС · ЦЕПОЧКА САДОВОДА <span class="shop-section-sub">отдельные задания → бесплатный питомец в конце · ' + (state.chain ? state.chain.claimed.length : 0) + '/' + CHAIN_STAGES.length + '</span>';
+  box.appendChild(sec);
+  const next = state.chain ? state.chain.claimed.length : 0;
+  if (next >= CHAIN_STAGES.length) {
+    const done = document.createElement('div');
+    done.className = 'shop-item legendary';
+    done.innerHTML = '<span class="emoji">🏆</span><div class="info"><div class="name">Цепочка пройдена!</div><div class="sub">Ты — легенда сада. Садовый кот гордится тобой.</div></div><button disabled>✓</button>';
+    box.appendChild(done);
+    return;
+  }
+  const st = CHAIN_STAGES[next];
+  const prog = Math.min(st.target, chainStat(st.stat));
+  const div = document.createElement('div');
+  div.className = 'quest-item' + (prog >= st.target ? ' ready' : '');
+  div.innerHTML = '<div class="q-head"><span class="q-name">📜 Этап ' + (next+1) + ': ' + st.name + '</span><span class="q-reward">' + chainRewardText(st.reward) + '</span></div>'
+    + '<div class="q-bar"><div class="q-fill" style="width:' + Math.round(prog / st.target * 100) + '%"></div></div>'
+    + '<div class="q-status">' + prog.toLocaleString('ru-RU') + ' / ' + st.target.toLocaleString('ru-RU') + '</div>';
+  const b = document.createElement('button');
+  b.className = 'claim-btn';
+  b.textContent = prog >= st.target ? 'ЗАБРАТЬ' : '🔒';
+  b.disabled = prog < st.target;
+  if (prog >= st.target) b.onclick = () => claimChainStage(next);
+  div.appendChild(b);
+  box.appendChild(div);
+}
+function claimChainStage(i) {
+  if (!state.chain) state.chain = {claimed: []};
+  const st = CHAIN_STAGES[i];
+  if (!st || state.chain.claimed.includes(i) || chainStat(st.stat) < st.target) return;
+  state.chain.claimed.push(i);
+  const r = st.reward;
+  if (r.coins) { state.coins += r.coins; state.stats.totalEarned += r.coins; }
+  else if (r.stars) state.prestigeStars += r.stars;
+  else if (r.pet) { if (!state.ownedPets.includes(r.pet)) { state.ownedPets.push(r.pet); state.activePet = r.pet; } }
+  toast('🐾 ' + chainRewardText(r));
+  sfx('levelup'); vibrate([30,60,30,60,30]);
+  updateHUD(); save(); openPass();
+}
+
+// ===================== БОЕВОЙ ПРОПУСК «САДОВОД» (v51.38) =====================
+const PASS_THEMES = {
+  winter:{name:'ЗИМНИЙ',   icon:'❄️', border:'#3CBCFC', grad:'linear-gradient(180deg,#0a1c2e 0%,#000 80%)'},
+  spring:{name:'ВЕСЕННИЙ', icon:'🌸', border:'#58D854', grad:'linear-gradient(180deg,#0a2e14 0%,#000 80%)'},
+  summer:{name:'ЛЕТНИЙ',   icon:'☀️', border:'#F8B800', grad:'linear-gradient(180deg,#2e1a04 0%,#000 80%)'},
+  autumn:{name:'ОСЕННИЙ',  icon:'🍁', border:'#D87818', grad:'linear-gradient(180deg,#2e1404 0%,#000 80%)'}
+};
+function passThemeKey(){ const m = new Date().getMonth(); if (m >= 2 && m <= 4) return 'spring'; if (m >= 5 && m <= 7) return 'summer'; if (m >= 8 && m <= 10) return 'autumn'; return 'winter'; }
+const PASS_MAX_LVL = 30;
+function passSeason(){ const d=new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function passXpFor(l){ return 35 + l * 15; }
+function passLevel(xp){ let lvl=1, need=passXpFor(1); while (lvl < PASS_MAX_LVL && xp >= need) { xp -= need; lvl++; need = passXpFor(lvl); } return lvl; }
+function ensurePass() {
+  if (!state.pass) state.pass = {season:'', xp:0, premium:false, claimed:[], dDay:'', dBase:{}, dDone:[], wWeek:'', wBase:{}, wDone:[]};
+  if (state.pass.season !== passSeason()) {
+    state.pass.season = passSeason();
+    state.pass.xp = 0; state.pass.claimed = []; state.pass.premium = false;
+    state.pass.dDay = ''; state.pass.dDone = []; state.pass.wWeek = ''; state.pass.wDone = [];
+    save();
+  }
+}
+const PASS_DAILY = [
+  {id:'d1', name:'Собери 20 урожая', stat:'totalHarvest', target:20},
+  {id:'d2', name:'Поймай 3 подарка снежной почты', stat:'caughtTotal', target:3},
+  {id:'d3', name:'Заработай 100 000 монет', stat:'totalEarned', target:100000},
+  {id:'d4', name:'Размести 1 декор', stat:'decorPlaced', target:1}
+];
+const PASS_WEEKLY = [
+  {id:'w1', name:'Собери 150 урожая', stat:'totalHarvest', target:150},
+  {id:'w2', name:'Поймай 15 подарков', stat:'caughtTotal', target:15},
+  {id:'w3', name:'Заработай 2 000 000 монет', stat:'totalEarned', target:2000000}
+];
+const PASS_FREE_RAW = [1000,1500,2000,2500,{stars:1},3500,4000,5000,6000,{rain:1},8000,10000,12000,15000,{stars:1},20000,25000,30000,40000,50000,60000,80000,100000,150000,{stars:1},200000,300000,500000,800000,{decor:'passfir'}];
+const PASS_FREE = PASS_FREE_RAW.map(r => typeof r === 'number' ? {coins:r} : r);
+const PASS_PREM = PASS_FREE_RAW.map((r, i) => {
+  if (typeof r === 'number') return {coins: r * 3};
+  if (r.stars) return {stars: 2};
+  if (r.rain) return {rain: 2};
+  if (i === 14) return {pet:'phoenix'};
+  if (i === 29) return {plotskin:'champion'};
+  return {coins: 5000};
+});
+function passStat(st){ if (st === 'caughtTotal') return state.event.caughtTotal || 0; return state.stats[st] || 0; }
+function passDaySeed(){ const d = new Date(); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function passPick3(pool, seed) {
+  let x = seed * 13 + 7; const p = pool.slice(); const out = [];
+  while (out.length < 3 && p.length) { x = (x*9301+49297) % 233280; out.push(p.splice(x % p.length, 1)[0]); }
+  return out;
+}
+function passTick() {
+  ensurePass();
+  const today = new Date().toISOString().slice(0,10);
+  if (state.pass.dDay !== today) {
+    state.pass.dDay = today; state.pass.dDone = []; state.pass.dBase = {};
+    passPick3(PASS_DAILY, passDaySeed()).forEach(q => state.pass.dBase[q.stat] = passStat(q.stat));
+  }
+  const wk = String(luxWeekNum());
+  if (state.pass.wWeek !== wk) {
+    state.pass.wWeek = wk; state.pass.wDone = []; state.pass.wBase = {};
+    PASS_WEEKLY.forEach(q => state.pass.wBase[q.stat] = passStat(q.stat));
+  }
+}
+function addPassXp(n) {
+  ensurePass();
+  const oldL = passLevel(state.pass.xp);
+  state.pass.xp += n;
+  const newL = passLevel(state.pass.xp);
+  if (newL > oldL) { toast('🎫 Уровень пропуска: ' + newL + '!'); sfx('levelup'); }
+  updatePassHud(); save();
+}
+function updatePassHud() {
+  ensurePass();
+  const el = document.getElementById('menuPassLvl');
+  if (el) el.textContent = 'УР.' + passLevel(state.pass.xp);
+}
+function passRewardText(r) {
+  if (r.coins) return r.coins.toLocaleString('ru-RU') + '💰';
+  if (r.stars) return '+' + r.stars + '⭐';
+  if (r.rain) return '🌧×' + r.rain;
+  if (r.decor) return '🎄 Пихта чемпиона';
+  if (r.pet) return '🔥 Феникс!';
+  if (r.plotskin) return '🏆 Облик чемпиона';
+  return '';
+}
+function grantPassReward(r) {
+  if (r.coins) { state.coins += r.coins; state.stats.totalEarned += r.coins; state.stats.weeklyEarned += r.coins; }
+  else if (r.stars) state.prestigeStars += r.stars;
+  else if (r.rain) { let n = 0; for (let i = 0; i < state.plots.length; i++) { const pl = state.plots[i]; if (pl && pl.seed && pl.progress < 100) { pl.progress = 100; n++; } } toast('🌧 Поспело грядок: ' + n); }
+  else if (r.decor) state.decor.owned.push(r.decor);
+  else if (r.pet) { if (!state.ownedPets.includes(r.pet)) { state.ownedPets.push(r.pet); state.activePet = r.pet; } }
+  else if (r.plotskin) { if (!state.plotSkinsOwned.includes(r.plotskin)) state.plotSkinsOwned.push(r.plotskin); state.plotSkin = r.plotskin; }
+}
+function claimPassLevel(lvl, prem) {
+  ensurePass();
+  const key = (prem ? 'p' : 'f') + lvl;
+  if (state.pass.claimed.includes(key)) return;
+  if (prem && !state.pass.premium) { toast('💎 Нужен премиум-пропуск'); return; }
+  const r = prem ? PASS_PREM[lvl-1] : PASS_FREE[lvl-1];
+  if (!r) return;
+  state.pass.claimed.push(key);
+  grantPassReward(r);
+  toast('🎁 ' + passRewardText(r) + '!');
+  sfx('reward'); vibrate([20,40,20]);
+  updateHUD(); save(); openPass();
+  if (r.decor) setTimeout(() => { closeModal('passModal'); startDecorPlacement(r.decor); }, 600);
+}
+function claimAllPass() {
+  ensurePass();
+  const lvl = passLevel(state.pass.xp);
+  let n = 0;
+  for (let l = 1; l <= lvl; l++) {
+    if (!state.pass.claimed.includes('f' + l)) { state.pass.claimed.push('f' + l); grantPassReward(PASS_FREE[l-1]); n++; }
+    if (state.pass.premium && !state.pass.claimed.includes('p' + l)) { state.pass.claimed.push('p' + l); grantPassReward(PASS_PREM[l-1]); n++; }
+  }
+  if (n) { toast('🎁 Забрано наград: ' + n + '!'); sfx('levelup'); vibrate([30,60,30,60,30]); updateHUD(); save(); }
+  else toast('Нечего забирать — качай уровни!');
+  openPass();
+}
+function claimPassQuest(q, isWeek) {
+  passTick();
+  const done = isWeek ? state.pass.wDone : state.pass.dDone;
+  if (done.includes(q.id)) return;
+  const base = isWeek ? state.pass.wBase[q.stat] : state.pass.dBase[q.stat];
+  if (passStat(q.stat) - (base || 0) < q.target) return;
+  done.push(q.id);
+  addPassXp(isWeek ? 150 : 40);
+  toast('📅 Квест пропуска: +' + (isWeek ? 150 : 40) + ' XP!');
+  openPass();
+}
+function openPass() {
+  ensurePass(); passTick();
+  let m = document.getElementById('passModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'passModal'; m.className = 'modal';
+    m.innerHTML = '<div class="modal-content" id="passContent" style="border-color:#F8B800;background:linear-gradient(180deg,#221604 0%,#000 80%)">'
+      + '<div class="pass-topbar"><span id="passTopInfo" style="color:#F8B800;font-size:9px;font-weight:bold;letter-spacing:1px">🎫 ПРОПУСК</span><button onclick="closeModal(\'passModal\')" style="padding:6px 10px;background:#D82800;border:2px solid #FCFCFC;color:#fff;font-weight:bold;font-size:8px;cursor:pointer;font-family:monospace;box-shadow:2px 2px 0 #000">❌ ЗАКРЫТЬ</button></div>'
+      + '<h2 style="color:#F8B800;margin-top:4px">🎫 ПРОПУСК «САДОВОД»</h2>'
+      + '<div class="pass-intro">Играй и выполняй задания ниже — получай <b>XP</b>, расти уровнями и забирай награды. Каждый месяц всё начинается с нуля!</div>'
+      + '<div class="stars-balance" style="border-color:#F8B800;color:#F8B800">🎫 УР. <b id="passLvlView">1</b><span class="stars-balance-sub" id="passXpView">0 XP</span></div>'
+      + '<div class="pass-progress"><div id="passProgressFill"></div></div>'
+      + '<button class="claim-all-btn" id="passGrabAll" style="display:none;margin-top:6px">🎁 ЗАБРАТЬ ВСЁ</button>'
+      + '<div id="passQuests"></div>'
+      + '<div class="shop-section" id="passRewardsHdr">🎁 НАГРАДЫ УРОВНЕЙ</div>'
+      + '<div id="passList"></div>'
+      + '<div id="passChain"></div>'
+      + '<div class="shop-section" style="color:#BCB0FC;border-color:#6844FC">💎 УСКОРИТЬ ПРОГРЕСС</div>'
+      + '<div id="passPremiumBox"></div>'
+      + '<div id="passSkipBox"></div>'
+      + '<button class="close-btn" onclick="closeModal(\'passModal\')">ЗАКРЫТЬ</button></div>';
+document.body.appendChild(m);
+  }
+  const _th = PASS_THEMES[passThemeKey()];
+  const _pc = m.querySelector('.modal-content');
+  _pc.style.borderColor = _th.border;
+  _pc.style.background = _th.grad;
+  m.querySelector('h2').textContent = '🎫 ПРОПУСК \u00ABСАДОВОД\u00BB · ' + _th.icon + ' ' + _th.name;
+  renderPass();
+  const ga = document.getElementById('passGrabAll');
+  if (ga) ga.onclick = claimAllPass;
+  m.classList.add('active');
+}
+function passQuestRow(q, prog, done, isWeek) {
+  const div = document.createElement('div');
+  div.className = 'quest-item' + (done ? ' done' : prog >= q.target ? ' ready' : '');
+  div.innerHTML = '<div class="q-head"><span class="q-name">📜 ' + q.name + '</span><span class="q-reward">+' + (isWeek ? 150 : 40) + ' XP</span></div>'
+    + '<div class="q-bar"><div class="q-fill" style="width:' + Math.round(prog / q.target * 100) + '%"></div></div>'
+    + '<div class="q-status">' + prog + ' / ' + q.target + '</div>';
+  const b = document.createElement('button');
+  b.className = 'claim-btn';
+  b.textContent = done ? '✓' : 'ЗАБРАТЬ';
+  b.disabled = done || prog < q.target;
+  if (!done && prog >= q.target) b.onclick = () => claimPassQuest(q, isWeek);
+  div.appendChild(b);
+  return div;
+}
+function renderPass() {
+  const lvl = passLevel(state.pass.xp);
+  let xpLeft = state.pass.xp, need = passXpFor(1);
+  for (let l = 1; l < lvl && l < PASS_MAX_LVL; l++) { xpLeft -= need; need = passXpFor(l + 1); }
+  const pct = lvl >= PASS_MAX_LVL ? 100 : Math.round(xpLeft / need * 100);
+  document.getElementById('passLvlView').textContent = lvl;
+  const _ti = document.getElementById('passTopInfo');
+  if (_ti) _ti.textContent = '🎫 ПРОПУСК · УР.' + lvl;
+  const now = new Date();
+  const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+  document.getElementById('passXpView').textContent = (lvl >= PASS_MAX_LVL ? 'МАКС' : xpLeft + '/' + need + ' XP (' + pct + '%)') + ' · до конца сезона ' + daysLeft + ' дн';
+  const bar = document.getElementById('passProgressFill');
+  if (bar) bar.style.width = pct + '%';
+  let ready = 0;
+  for (let l = 1; l <= lvl; l++) {
+    if (!state.pass.claimed.includes('f' + l)) ready++;
+    if (state.pass.premium && !state.pass.claimed.includes('p' + l)) ready++;
+  }
+  const grabAll = document.getElementById('passGrabAll');
+  if (grabAll) { grabAll.style.display = ready > 0 ? 'block' : 'none'; grabAll.textContent = '🎁 ЗАБРАТЬ ВСЁ (' + ready + ')'; }
+  const _lvlNow = passLevel(state.pass.xp);
+  const _sb = document.getElementById('passSkipBox');
+  if (_sb) _sb.innerHTML = _lvlNow >= PASS_MAX_LVL ? '' :
+    '<div class="shop-item consumable"><span class="emoji">⏭️</span><div class="info"><div class="name">Не успеваешь?</div><div class="price">⭐5</div><div class="sub">Мгновенно следующий уровень пропуска</div></div><button onclick="buyPremium(\'level_skip\')">КУПИТЬ</button></div>';
+  const pb = document.getElementById('passPremiumBox');
+  pb.innerHTML = state.pass.premium
+    ? '<div class="shop-item legendary"><span class="emoji">💎</span><div class="info"><div class="name">Премиум-дорожка активна!</div><div class="sub">×3 награды · 🔥 Феникс на 15 · 🏆 облик на 30</div></div><button disabled>✓</button></div>'
+    : '<div class="shop-item consumable"><span class="emoji">💎</span><div class="info"><div class="name">Премиум-пропуск</div><div class="price">⭐149</div><div class="sub">×3 награды, питомец Феникс и облик «Чемпионские»</div></div><button onclick="closeModal(\'passModal\');openPremium();">КУПИТЬ</button></div>';
+  renderChain();
+  const qd = document.getElementById('passQuests'); qd.innerHTML = '';
+  const qsec = document.createElement('div'); qsec.className = 'shop-section';
+  qsec.innerHTML = '📅 ШАГ 1 · ЗАДАНИЯ <span class="shop-section-sub">выполняй → получай опыт (XP)</span>';
+  qd.appendChild(qsec);
+  passPick3(PASS_DAILY, passDaySeed()).forEach(q => {
+    const base = state.pass.dBase[q.stat] || 0;
+    const prog = Math.min(q.target, Math.max(0, passStat(q.stat) - base));
+    qd.appendChild(passQuestRow(q, prog, state.pass.dDone.includes(q.id), false));
+  });
+  PASS_WEEKLY.forEach(q => {
+    const base = state.pass.wBase[q.stat] || 0;
+    const prog = Math.min(q.target, Math.max(0, passStat(q.stat) - base));
+    qd.appendChild(passQuestRow(q, prog, state.pass.wDone.includes(q.id), true));
+  });
+  let _cl = 0;
+  for (let l = 1; l <= PASS_MAX_LVL; l++) { if (state.pass.claimed.includes('f'+l)) _cl++; if (state.pass.claimed.includes('p'+l)) _cl++; }
+  const _rh = document.getElementById('passRewardsHdr');
+  if (_rh) _rh.innerHTML = '🎁 ШАГ 2 · НАГРАДЫ <span class="shop-section-sub">жми ЗАБРАТЬ на открытых уровнях · забрано ' + _cl + '/' + (state.pass.premium ? 60 : 30) + '</span>';
+  const list = document.getElementById('passList'); list.innerHTML = '';
+  for (let l = 1; l <= PASS_MAX_LVL; l++) {
+    const fR = PASS_FREE[l-1], pR = PASS_PREM[l-1];
+    const reached = l <= lvl;
+    const fClaimed = state.pass.claimed.includes('f' + l);
+    const pClaimed = state.pass.claimed.includes('p' + l);
+    const fReady = reached && !fClaimed;
+    const pReady = reached && state.pass.premium && !pClaimed;
+    const row = document.createElement('div');
+    row.className = 'pass-row' + (fReady || pReady ? ' pass-ready' : '') + (reached ? '' : ' pass-locked');
+    row.innerHTML = '<div class="pass-lvl">' + l + '</div>'
+      + '<div class="pass-rewards">'
+      + '<span class="pass-chip chip-free' + (fClaimed ? ' chip-done' : '') + '">' + (fClaimed ? '✓ ' : '🆓 ') + passRewardText(fR) + '</span>'
+      + '<span class="pass-chip chip-prem' + (pClaimed ? ' chip-done' : '') + '">' + (pClaimed ? '✓ ' : '💎 ') + passRewardText(pR) + '</span>'
+      + '</div>';
+    const btns = document.createElement('div'); btns.className = 'pass-btns';
+    if (fReady) {
+      const fb = document.createElement('button');
+      fb.className = 'pass-claim'; fb.textContent = 'ЗАБРАТЬ';
+      fb.onclick = () => claimPassLevel(l, false);
+      btns.appendChild(fb);
+    } else {
+      const sp = document.createElement('span'); sp.className = 'pass-ok'; sp.textContent = fClaimed ? '✓' : '🔒';
+      btns.appendChild(sp);
+    }
+    if (state.pass.premium) {
+      if (pReady) {
+        const pbtn = document.createElement('button');
+        pbtn.className = 'pass-claim prem'; pbtn.textContent = '💎';
+        pbtn.onclick = () => claimPassLevel(l, true);
+        btns.appendChild(pbtn);
+      } else {
+        const sp = document.createElement('span'); sp.className = 'pass-ok'; sp.textContent = pClaimed ? '✓' : '🔒';
+        btns.appendChild(sp);
+      }
+    }
+    row.appendChild(btns);
+    list.appendChild(row);
+  }
+}
 
 // ===================== ПОДАРКИ ПОД ЁЛКОЙ + РИТУАЛЫ (v51.37) =====================
 function treeCx(){return Math.min(Math.max(Math.round(VW*0.12),17),Math.max(17,VW-17));}
@@ -4797,7 +5234,7 @@ const AD_REWARDS = [
 ];
 const TG_CHANNEL_URL = 'https://t.me/gamehistoryP'; // канал разработчика
 const TG_SHOP_API = 'https://nameless-sea-04b9.historygame13.workers.dev'; // магазин звёзд
-const TG_STARS = {tree:199, clover:149, unicorn:299, map:249, rainbow:99, coins_s:10, rain:19, stars2:29, pet_gold:25, pet_rainbow:75, decor_deer:19, decor_goldfountain:49, skin_gold:49, snow50:15, snowstorm:19};
+const TG_STARS = {tree:199, clover:149, unicorn:299, map:249, rainbow:99, coins_s:10, rain:19, stars2:29, pet_gold:25, pet_rainbow:75, decor_deer:19, decor_goldfountain:49, skin_gold:49, snow50:15, snowstorm:19, pass_premium:149, level_skip:5};
 const REF_TIERS = [
   {t:1, coins:500, label:'500 монет'},
   {t:3, coins:2500, label:'2 500 монет'},
@@ -4921,6 +5358,7 @@ function tgGrantSilent(id) {
   if (id === 'decor_deer' && !state.decor.owned.includes('deer')) state.decor.owned.push('deer');
   if (id === 'decor_goldfountain' && !state.decor.owned.includes('goldfountain')) state.decor.owned.push('goldfountain');
   if (id === 'skin_gold' && !state.plotSkinsOwned.includes('gold')) state.plotSkinsOwned.push('gold');
+  if (id === 'pass_premium' && state.pass) { state.pass.premium = true; state.pass.season = passSeason(); }
   if (id === 'pet_rainbow' && !state.ownedPets.includes('rainbowdragon')) { state.ownedPets.push('rainbowdragon'); state.activePet = 'rainbowdragon'; }
   if (id === 'rainbow') {
     if (!state.ownedSkins.includes('rainbow')) state.ownedSkins.push('rainbow');
@@ -5065,6 +5503,7 @@ function buyPremium(id) {
   if (_it && _it.pet && state.ownedPets.includes(_it.pet)) { toast('Уже в коллекции ✓'); return; }
   if (_it && _it.decor && state.decor.owned.includes(_it.decor)) { toast('Уже в коллекции ✓'); return; }
   if (_it && _it.plotskin && state.plotSkinsOwned.includes(_it.plotskin)) { toast('Уже в коллекции ✓'); return; }
+  if (_it && _it.pass && state.pass && state.pass.premium && state.pass.season === passSeason()) { toast('Уже куплен на этот сезон ✓'); return; }
   if (tgWebApp) { tgBuy(id); return; }
   if (window.WebToApk && typeof window.WebToApk.purchase === 'function') {
     try { window.WebToApk.purchase(id); toast('Оплата...'); }
@@ -5082,6 +5521,17 @@ function buyPremium(id) {
 }
 function onPremiumPurchased(id) {
   const _pit = PREMIUM_ITEMS.find(x => x.id === id);
+  if (_pit && _pit.pass) {
+    ensurePass();
+    if (!state.pass.premium || state.pass.season !== passSeason()) {
+      state.pass.premium = true; state.pass.season = passSeason();
+      toast('🎫 Премиум-пропуск активен! Забирай 💎-награды');
+      sfx('levelup'); vibrate([30,60,30,60,30]);
+      save();
+    }
+    if (document.getElementById('premiumModal').classList.contains('active')) openPremium();
+    return;
+  }
   if (_pit && _pit.plotskin) {
     if (!state.plotSkinsOwned.includes(_pit.plotskin)) {
       state.plotSkinsOwned.push(_pit.plotskin);
@@ -5124,6 +5574,17 @@ function onPremiumPurchased(id) {
     else if (id === 'rain') { let n = 0; for (let i = 0; i < state.plots.length; i++) { const pl = state.plots[i]; if (pl && pl.seed && pl.progress < 100) { pl.progress = 100; n++; } } msg = n > 0 ? ('🌧️ Поспело грядок: ' + n) : '🌧️ Грядки пусты'; }
     else if (id === 'snow50') { if (nyEventActive()) { state.event.snow += 50; msg = '+50 ❄!'; } else msg = 'Ивент не активен'; }
     else if (id === 'snowstorm') { if (nyEventActive()) { state.event.stormUntil = Date.now() + 3600000; msg = '🌨️ Снегопад на час!'; } else msg = 'Ивент не активен'; }
+    else if (id === 'level_skip') {
+      ensurePass();
+      const _l = passLevel(state.pass.xp);
+      if (_l >= PASS_MAX_LVL) msg = '🎫 Уже максимум!';
+      else {
+        let _xl = state.pass.xp, _nd = passXpFor(1);
+        for (let l2 = 1; l2 < _l; l2++) { _xl -= _nd; _nd = passXpFor(l2 + 1); }
+        addPassXp(_nd - _xl);
+        msg = '🎫 Уровень ' + (_l + 1) + '!';
+      }
+    }
     toast('✅ ' + msg);
     sfx('levelup'); vibrate([30, 60, 30, 60, 30]);
     checkAchievements(); updateHUD(); save();
@@ -5990,9 +6451,9 @@ document.getElementById('doPrestigeBtn').onclick = () => {
   if (state.level < PRESTIGE_MIN_LEVEL) return;
   if (!confirm('Сбросить прогресс?')) return;
   const PREMIUM_PETS_KEEP = ['unicorn', 'golddragon', 'rainbowdragon'];
-  const keep = {stats:state.stats, achievements:state.achievements, claimedAchievements:state.claimedAchievements, prestige:state.prestige+1, prestigeStars:(state.prestigeStars||0)+1, prestigePurchases:state.prestigePurchases, skin:state.activeSkin, ownedSkins:state.ownedSkins, name:state.playerName, avatar:state.avatar, fishing:state.fishing, aquarium:state.aquarium, records:state.records, npcQuests:state.npcQuests, rewards:state.rewards, offline:state.offline, timeGuard:state.timeGuard, premium:state.premium, ownedPets:state.ownedPets.filter(p => PREMIUM_PETS_KEEP.includes(p)), decor:state.decor, plotSkin:state.plotSkin, plotSkinsOwned:state.plotSkinsOwned, event:state.event, tgTasks:state.tgTasks, xmasTree:state.xmasTree, welcomeShown:true};
+  const keep = {stats:state.stats, achievements:state.achievements, claimedAchievements:state.claimedAchievements, prestige:state.prestige+1, prestigeStars:(state.prestigeStars||0)+1, prestigePurchases:state.prestigePurchases, skin:state.activeSkin, ownedSkins:state.ownedSkins, name:state.playerName, avatar:state.avatar, fishing:state.fishing, aquarium:state.aquarium, records:state.records, npcQuests:state.npcQuests, rewards:state.rewards, offline:state.offline, timeGuard:state.timeGuard, premium:state.premium, ownedPets:state.ownedPets.filter(p => PREMIUM_PETS_KEEP.includes(p)), decor:state.decor, plotSkin:state.plotSkin, plotSkinsOwned:state.plotSkinsOwned, event:state.event, tgTasks:state.tgTasks, xmasTree:state.xmasTree, pass:state.pass, chain:state.chain, freeDecor:state.freeDecor, welcomeShown:true};
   state = defaultState();
-  Object.assign(state, {stats:keep.stats, achievements:keep.achievements, claimedAchievements:keep.claimedAchievements, prestige:keep.prestige, prestigeStars:keep.prestigeStars, prestigePurchases:keep.prestigePurchases, activeSkin:keep.skin, ownedSkins:keep.ownedSkins, playerName:keep.name, avatar:keep.avatar, fishing:keep.fishing, aquarium:keep.aquarium, records:keep.records, npcQuests:keep.npcQuests, rewards:keep.rewards, offline:keep.offline, timeGuard:keep.timeGuard, premium:keep.premium, ownedPets:keep.ownedPets, decor:keep.decor, plotSkin:keep.plotSkin, plotSkinsOwned:keep.plotSkinsOwned, event:keep.event, tgTasks:keep.tgTasks, xmasTree:keep.xmasTree, welcomeShown:true});
+  Object.assign(state, {stats:keep.stats, achievements:keep.achievements, claimedAchievements:keep.claimedAchievements, prestige:keep.prestige, prestigeStars:keep.prestigeStars, prestigePurchases:keep.prestigePurchases, activeSkin:keep.skin, ownedSkins:keep.ownedSkins, playerName:keep.name, avatar:keep.avatar, fishing:keep.fishing, aquarium:keep.aquarium, records:keep.records, npcQuests:keep.npcQuests, rewards:keep.rewards, offline:keep.offline, timeGuard:keep.timeGuard, premium:keep.premium, ownedPets:keep.ownedPets, decor:keep.decor, plotSkin:keep.plotSkin, plotSkinsOwned:keep.plotSkinsOwned, event:keep.event, tgTasks:keep.tgTasks, xmasTree:keep.xmasTree, pass:keep.pass, chain:keep.chain, freeDecor:keep.freeDecor, welcomeShown:true});
   if (state.activePet && !state.ownedPets.includes(state.activePet)) state.activePet = state.ownedPets[0] || null;
   toast(`Престиж ${state.prestige}!`);
   setTimeout(() => showEventBanner('ОТКРЫТО: ' + nextPrestigeReward(state.prestige)), 1400);
@@ -6050,7 +6511,7 @@ safeBind('saveOpenBtn', openSaveModal);
 safeBind('exportBtn', doExportSave);
 safeBind('importBtn', doImportSave);
 safeBind('harvestAllBtn', harvestAll);
-safeBind('menuXmasBtn', openXmas); safeBind('menuNyBtn', openEventShop); safeBind('menuVisitsBtn', openVisits);
+safeBind('menuXmasBtn', openXmas); safeBind('menuNyBtn', openEventShop); safeBind('menuPassBtn', openPass); safeBind('menuVisitsBtn', openVisits);
 safeBind('menuPremiumBtn', openPremium);
 safeBind('menuShareBtn', tgShare);
 safeBind('menuRefBtn', openRef);
@@ -6089,6 +6550,7 @@ function updateMenuStats() {
     const ns = document.getElementById('menuNySnow');
     if (ns) ns.textContent = nyEventActive() ? '❄' + state.event.snow : '';
   }
+  if (typeof updatePassHud === 'function') updatePassHud();
   const xmasBtn = document.getElementById('menuXmasBtn');
   if (xmasBtn) {
     xmasBtn.style.display = xm ? 'flex' : 'none';
