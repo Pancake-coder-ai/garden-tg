@@ -17,8 +17,8 @@
 html,body{width:100%;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#000;color:#fff;display:flex;flex-direction:column;image-rendering:pixelated;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #game-area{flex:1 1 auto;position:relative;overflow:hidden;min-height:0;background:#3CBCFC}
 #canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:manipulation}
-#hud{position:absolute;top:0;left:0;right:0;padding:6px 6px 4px;display:flex;gap:3px;justify-content:space-between;pointer-events:none;z-index:5;flex-wrap:wrap}
-.hud-chip{background:#000;padding:3px 5px;font-size:9px;font-weight:bold;border:2px solid #FCFCFC;letter-spacing:0;font-family:monospace}
+#hud{position:absolute;top:0;left:0;right:0;padding:6px 4px 4px;display:flex;gap:2px;justify-content:space-between;pointer-events:none;z-index:5;flex-wrap:nowrap}
+.hud-chip{background:#000;padding:3px 5px;font-size:8px;font-weight:bold;border:2px solid #FCFCFC;letter-spacing:0;font-family:monospace;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 #coins{color:#F8B800}#level{color:#A4E4FC}#weather{color:#FCFCFC}#season{color:#FCBCB0}
 #musicToggle,#menuToggle{pointer-events:auto;cursor:pointer}
 #menuToggle{color:#F8B800}
@@ -300,7 +300,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
     <div class="hud-chip" id="eventSnow" style="display:none;color:#A4E4FC;pointer-events:auto;cursor:pointer" onclick="openEventShop()">❄ 0</div>
     <div class="hud-chip" id="offlineBadge" style="display:none">📴 OFF</div>
     <div class="hud-chip" id="menuToggle">☰</div>
-    <div class="hud-chip" id="musicToggle">🔊</div>
+    <div class="hud-chip" id="musicToggle">🔇</div>
   </div>
   <div id="xpBar"><div id="xpFill"></div></div>
   <button id="harvestAllBtn">🌾 СОБРАТЬ ВСЁ</button>
@@ -482,6 +482,13 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="close-btn" id="nameSaveBtn" style="background:#00A800">🚀 НАЧАТЬ ИГРУ</button>
 </div></div>
 
+<div class="modal" id="bflyModal"><div class="modal-content">
+  <h2>🦋 КОЛЛЕКЦИЯ БАБОЧЕК</h2>
+  <div style="text-align:center;font-size:7px;color:#A4E4FC;margin-bottom:8px;line-height:1.6">Бабочки сами залетают в сад.<br>Полный сет — +3⭐ и титул «Бабочковод»!</div>
+  <div id="bflyGrid"></div>
+  <button class="close-btn" onclick="closeBfly()">ЗАКРЫТЬ</button>
+</div></div>
+
 <div class="modal" id="renameModal"><div class="modal-content">
   <h2>✏️ СМЕНА НИКА</h2>
   <div style="text-align:center;font-size:7px;margin-bottom:10px;line-height:1.7;color:#F8B800">⚠️ Старые результаты в топе удалятся,<br>запишутся новые. Прогресс сохранится.</div>
@@ -505,6 +512,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
     <button class="menu-btn menu-play" id="menuPlayBtn">▶ ИГРАТЬ</button>
     <button class="menu-btn menu-xmas" id="menuXmasBtn" style="display:none">🎄 НОВОГОДНИЙ КАЛЕНДАРЬ<span class="lock-badge" id="xmasBadge" style="background:#00A800;display:none">🎁</span></button>
     <button class="menu-btn menu-ny" id="menuNyBtn" style="display:none">🎁 СНЕЖНАЯ ПОЧТА <span id="menuNySnow"></span></button>
+<button class="menu-btn" id="menuBflyBtn" style="background:#F878F8">🦋 БАБОЧКИ</button>
     <button class="menu-btn" id="menuPassBtn" style="background:linear-gradient(90deg,#C8A018,#F8D800,#C8A018);background-size:200% 100%;animation:premiumFlow 4s linear infinite;color:#000;text-shadow:1px 1px 0 rgba(255,255,255,.4)">🎫 ПРОПУСК <span id="menuPassLvl"></span></button>
     <button class="menu-btn menu-premium" id="menuPremiumBtn" style="display:none">💎 ПРЕМИУМ<span class="lock-badge" style="background:#F8B800;color:#000;border-color:#000">NEW</span></button>
     <div class="menu-label">— ДРУЗЬЯ И НАГРАДЫ —</div>
@@ -526,7 +534,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.35tg • награды от разработчика</div>
+  <div class="menu-version">v51.42tg • коллекция бабочек 🦋</div>
 </div>
 
 <div id="toasts"></div>
@@ -2376,10 +2384,14 @@ function drawBackground() {
   const angle = t*Math.PI*2 - Math.PI/2;
   const sunX = Math.round(VW/2 + Math.cos(angle)*VW*1.1);
   const sunY = Math.round(VH*0.35 + Math.sin(angle)*VH*0.35);
-  const sunColor = isNightNow ? '#FCFCFC' : '#F8B800';
-  const sunDim = isNightNow ? '#BCBCBC' : '#AC7C00';
-  ctx.fillStyle = sunDim; ctx.fillRect(sunX-3,sunY-1,6,1); ctx.fillRect(sunX-1,sunY-3,1,6);
-  ctx.fillStyle = sunColor; ctx.fillRect(sunX-2,sunY-2,4,4); ctx.fillRect(sunX-1,sunY-3,2,1); ctx.fillRect(sunX-1,sunY+3,2,1); ctx.fillRect(sunX-4,sunY-1,1,2); ctx.fillRect(sunX+3,sunY-1,1,2);
+  if (!isNightNow) {
+    ctx.fillStyle = '#AC7C00'; ctx.fillRect(sunX-3,sunY-1,6,1); ctx.fillRect(sunX-1,sunY-3,1,6);
+    ctx.fillStyle = '#F8B800'; ctx.fillRect(sunX-2,sunY-2,4,4); ctx.fillRect(sunX-1,sunY-3,2,1); ctx.fillRect(sunX-1,sunY+3,2,1); ctx.fillRect(sunX-4,sunY-1,1,2); ctx.fillRect(sunX+3,sunY-1,1,2);
+  } else {
+    ctx.fillStyle = '#FCFCFC'; ctx.fillRect(sunX-3,sunY-3,6,6);
+    if (sunY < VH*0.54) { ctx.fillStyle = sunY < VH*0.275 ? skin.sky1 : skin.sky2; ctx.fillRect(sunX-1,sunY-3,4,6); }
+    ctx.fillStyle = '#D8D8D8'; ctx.fillRect(sunX-3,sunY-3,1,1);
+  }
   ctx.fillStyle = isNightNow ? '#5a5a7a' : '#FCFCFC';
   clouds.forEach(c => {
     c.x += c.v; if (c.x > VW+40) c.x = -40;
@@ -2440,6 +2452,10 @@ function drawBackground() {
 }
 function drawFence() {
   const fy = VH-4;
+  { const mushX = Math.round(VW * 0.3);
+    ctx.fillStyle = '#E8E8D8'; ctx.fillRect(mushX, fy - 5, 2, 5);
+    ctx.fillStyle = '#D82800'; ctx.fillRect(mushX - 2, fy - 7, 6, 3); ctx.fillRect(mushX - 1, fy - 8, 4, 1);
+    ctx.fillStyle = '#FCFCFC'; ctx.fillRect(mushX - 1, fy - 7, 1, 1); ctx.fillRect(mushX + 2, fy - 6, 1, 1); }
   ctx.fillStyle = '#503000'; ctx.fillRect(0,fy,VW,1);
   ctx.fillStyle = '#AC7C00'; ctx.fillRect(0,fy+1,VW,3);
   ctx.fillStyle = '#7C7C7C'; for (let i = 0; i < VW; i += 8) ctx.fillRect(i,fy-1,1,3);
@@ -2508,9 +2524,11 @@ function drawPlot(l, i) {
   }
   if (!active) {
     const cx = Math.round(l.cx), cy = Math.round(l.cy);
-    ctx.fillStyle = '#7C7C7C'; ctx.fillRect(cx-3,cy-1,6,5);
-    ctx.fillStyle = '#BCBCBC'; ctx.fillRect(cx-3,cy-1,6,1);
-    ctx.fillStyle = '#3C3C3C'; ctx.fillRect(cx-2,cy-3,4,2);
+    ctx.fillStyle = '#AC7C00'; ctx.fillRect(cx-2,cy-5,4,1);
+    ctx.fillStyle = '#F8B800';
+    ctx.fillRect(cx-2,cy-4,1,3); ctx.fillRect(cx+1,cy-4,1,3);
+    ctx.fillRect(cx-3,cy-1,7,5);
+    ctx.fillStyle = '#AC7C00'; ctx.fillRect(cx-3,cy-1,7,1);
     ctx.fillStyle = '#000'; ctx.fillRect(cx-1,cy+1,2,2);
   }
 }
@@ -2708,6 +2726,7 @@ function render() {
       drawDecorGhost();
       plotSkinFx();
       if (!visitMode) drawGifts();
+  if (!visitMode) drawBfly();
       drawPetSprites();
       if (_vst) state = _rst;
       updateParticles(); updateAtmosphere();
@@ -3502,8 +3521,131 @@ function sfx(type) {
     case 'reward': play(784, 0.1, 'square', 0.07); setTimeout(() => play(1046, 0.15, 'square', 0.07), 100); break;
   }
 }
+// === v51.42 КОЛЛЕКЦИЯ БАБОЧЕК ===
+const BFLY=[
+ {id:'bel',n:'Беляночка',w:15,c:['#FCFCFC','#D8D8D8']},
+ {id:'krap',n:'Крапивница',w:15,c:['#F87800','#B85000']},
+ {id:'golub',n:'Голубянка',w:15,c:['#58A8F8','#2858C8']},
+ {id:'limon',n:'Лимонница',w:15,c:['#B8F818','#78A818']},
+ {id:'barkh',n:'Бархатница',w:9,c:['#8A5A2C','#503010']},
+ {id:'repey',n:'Репейница',w:9,c:['#F8B800','#784808']},
+ {id:'pavl',n:'Павлиний глаз',w:9,c:['#6844FC','#00A800']},
+ {id:'cher',n:'Червонец',w:5,c:['#F83800','#980800']},
+ {id:'makh',n:'Махаон',w:5,c:['#F8D800','#000000']},
+ {id:'rad',n:'Радужная',w:3,legend:1}
+];
+const BFLY_INT={spring:480,summer:720,autumn:720,winter:1500};
+function bflyInit(){ if(!state.butterflies) state.butterflies={caught:{},title:0}; if(!state.bfly) state.bfly={active:false,next:Date.now()+60000}; }
+function pickBfly(){ let t=0; BFLY.forEach(b=>t+=b.w); let r=Math.random()*t; for(const b of BFLY){ r-=b.w; if(r<=0) return b; } return BFLY[0]; }
+function drawBfly(){
+  bflyInit();
+  const B=state.bfly, now=Date.now();
+  if(!B.active){
+    if(now>=B.next){
+      B.active=true; const sp=pickBfly();
+      B.sp=sp.id; B.x=Math.random()<0.5?-8:VW+8; B.dir=B.x<0?1:-1;
+      B.y0=VH*(0.45+Math.random()*0.3); B.born=now; B.until=now+30000+Math.random()*30000;
+      B.last=now; B.ph=Math.random()*6.28;
+      toast('🦋 В сад залетела бабочка!'); sfx('tap');
+    } else return;
+  }
+  const dt=(now-B.last)/1000; B.last=now;
+  B.x+=B.dir*14*dt;
+  B.y=B.y0+Math.sin(now/450+B.ph)*10;
+  if(B.x<-10||B.x>VW+10||now>B.until){ B.active=false; B.next=now+(BFLY_INT[currentSeason().id]||480)*1000*(0.5+Math.random()); save(); return; }
+  const sp=BFLY.find(s=>s.id===B.sp), flap=Math.floor(now/140)%2;
+  let c1=sp.c[0],c2=sp.c[1];
+  if(sp.legend){ const R=['#F83800','#F8B800','#58D854','#3CBCFC','#6844FC','#F878F8']; const k=Math.floor(now/180)%6; c1=R[k]; c2=R[(k+2)%6]; }
+  const x=Math.round(B.x),y=Math.round(B.y);
+  ctx.fillStyle=c2;
+  if(flap){ ctx.fillRect(x-4,y-3,3,2); ctx.fillRect(x+2,y-3,3,2); ctx.fillRect(x-4,y+1,3,2); ctx.fillRect(x+2,y+1,3,2); }
+  else { ctx.fillRect(x-5,y-2,4,3); ctx.fillRect(x+2,y-2,4,3); }
+  ctx.fillStyle=c1;
+  if(flap){ ctx.fillRect(x-3,y-2,2,1); ctx.fillRect(x+2,y-2,2,1); } else { ctx.fillRect(x-4,y-1,3,2); ctx.fillRect(x+2,y-1,3,2); }
+  ctx.fillStyle='#503010'; ctx.fillRect(x,y-2,1,5);
+}
+function catchBfly(){
+  const B=state.bfly, sp=BFLY.find(s=>s.id===B.sp);
+  B.active=false; B.next=Date.now()+(BFLY_INT[currentSeason().id]||480)*1000*(0.5+Math.random());
+  bflyInit();
+  state.butterflies.caught[sp.id]=(state.butterflies.caught[sp.id]||0)+1;
+  if(sp.legend){ toast('🌈 ЛЕГЕНДАРНАЯ БАБОЧКА: '+sp.n+'!!!'); sfx('reward'); vibrate([40,60,40]); }
+  else { toast('🦋 Поймана: '+sp.n+'!'); sfx('reward'); vibrate(20); }
+  if(BFLY.every(s=>state.butterflies.caught[s.id])&&!state.butterflies.title){
+    state.butterflies.title=1;
+    state.prestigeStars=(state.prestigeStars||0)+3;
+    setTimeout(()=>{ toast('🏆 ВЕСЕННИЙ СЕТ СОБРАН! +3⭐ и титул «Бабочковод»!'); sfx('reward'); },800);
+  }
+  save();
+  if(document.getElementById('bflyModal').classList.contains('active')) renderBfly();
+}
+function closeBfly(){
+  document.getElementById('bflyModal').classList.remove('active');
+  if (window.bflyAnimTimer) { clearInterval(window.bflyAnimTimer); window.bflyAnimTimer = null; }
+}
+function renderBfly(){
+  bflyInit();
+  const g=document.getElementById('bflyGrid'); if(!g) return;
+  let items='';
+  BFLY.forEach(sp=>{
+    const n=state.butterflies.caught[sp.id]||0;
+    items+='<div class="shop-item" style="flex-direction:column;gap:4px;padding:8px 4px;text-align:center;'+(n?'':'opacity:.55')+'">'
+      +'<canvas class="bfly-cv" data-sp="'+sp.id+'" width="44" height="40" style="width:44px;height:40px;image-rendering:pixelated;background:#000;border:2px solid '+(n?'#F8B800':'#7C7C7C')+';display:block;margin:0 auto;"></canvas>'
+      +'<div class="name" style="font-size:6px">'+(n?sp.n:'???')+'</div>'
+      +'<div class="sub" style="font-size:6px;color:'+(n?'#F8B800':'#7C7C7C')+'">'+(n?'×'+n:(sp.legend?'легендарная':'не поймана'))+'</div></div>';
+  });
+  const cnt=BFLY.filter(s=>state.butterflies.caught[s.id]).length;
+  g.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px">'+items+'</div>'
+    +'<div style="text-align:center;font-size:7px;margin-top:8px;color:#A4E4FC">Собрано: '+cnt+'/10'+(state.butterflies.title?' • 🏆 «Бабочковод»!':'')+'</div>';
+  paintBflyCells();
+  if (window.bflyAnimTimer) clearInterval(window.bflyAnimTimer);
+  window.bflyAnimTimer = setInterval(paintBflyCells, 170);
+}
+
+function bflySprite(g, sp, cx, cy, s, t){
+  let c1=sp.c[0], c2=sp.c[1];
+  if (sp.legend) { const R=['#F83800','#F8B800','#58D854','#3CBCFC','#6844FC','#F878F8']; const k=Math.floor(t/180)%6; c1=R[k]; c2=R[(k+2)%6]; }
+  const flap = Math.floor(t/170)%2;
+  const R = (a,b,w,h) => g.fillRect(cx+a*s, cy+b*s, w*s, h*s);
+  g.fillStyle = c2;
+  if (flap) { R(-4,-3,3,2); R(2,-3,3,2); R(-4,1,3,2); R(2,1,3,2); }
+  else { R(-5,-2,4,3); R(2,-2,4,3); }
+  g.fillStyle = c1;
+  if (flap) { R(-3,-2,2,1); R(2,-2,2,1); } else { R(-4,-1,3,2); R(2,-1,3,2); }
+  g.fillStyle = '#503010'; R(0,-2,1,5); R(-1,-3,3,1);
+}
+function paintBflyCells(){
+  const grid = document.getElementById('bflyGrid');
+  if (!grid || !document.getElementById('bflyModal').classList.contains('active')) {
+    if (window.bflyAnimTimer) { clearInterval(window.bflyAnimTimer); window.bflyAnimTimer = null; }
+    return;
+  }
+  const t = Date.now();
+  grid.querySelectorAll('canvas.bfly-cv').forEach(cv => {
+    const sp = BFLY.find(s => s.id === cv.dataset.sp);
+    const n = state.butterflies.caught[sp.id] || 0;
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+    if (!n) { bflySprite(g, {c:['#4C4C4C','#383838']}, cv.width/2, cv.height/2, 3, 0); }
+    else { bflySprite(g, sp, cv.width/2, cv.height/2, 3, t); }
+  });
+}
+
+
+function eggReward(ico, name) {
+  if (nyEventActive() && state.event) {
+    state.event.snow += 100;
+    toast(ico + ' ' + name + ': +100 ❄!');
+    updateEventHud();
+  } else {
+    state.coins += 1000;
+    toast(ico + ' ' + name + ': +1000 монет!');
+  }
+  sfx('reward'); vibrate([20, 40, 20]); save();
+}
+
 function handlePointer(cx, cy) {
-  if (!musicPlaying) startMusic();
+  if (!audioCtx) initAudio();
   const ga = document.getElementById('game-area');
   const rect = ga.getBoundingClientRect();
   const vx = (cx - rect.left) / rect.width * VW;
@@ -3523,7 +3665,11 @@ function handlePointer(cx, cy) {
       if (Math.abs(vx - gxx) < 17 && Math.abs(vy - g.y) < 17) { catchGift(gi); return -1; }
     }
   }
-  if(treeGiftTap(vx,vy))return -1;
+    if (!visitMode && state.bfly && state.bfly.active) {
+    const b = state.bfly;
+    if (Math.abs(vx - b.x) <= 7 && Math.abs(vy - b.y) <= 7) { catchBfly(); return -1; }
+  }
+if(treeGiftTap(vx,vy))return -1;
   if (state.bossActive && vy >= 15 && vy <= 23) { waterBoss(); sfx('water'); vibrate(5); return -1; }
   if (isXmasTime()) {
     const tX = Math.round(VW*0.12), tY = Math.round(VH*0.42);
@@ -3536,6 +3682,36 @@ function handlePointer(cx, cy) {
       tapPlot(i); return i;
     }
   }
+  // === v51.41 ПАСХАЛКИ (после геймплея, чтобы не мешать) ===
+  try {
+    if (!state.easter) state.easter = {};
+    if (!state.easter.moonDone && isNight()) {
+      const et = (Date.now() / 1000 / 180) % 1;
+      const ea = et * Math.PI * 2 - Math.PI / 2;
+      const ex = Math.round(VW / 2 + Math.cos(ea) * VW * 1.1);
+      const ey = Math.round(VH * 0.35 + Math.sin(ea) * VH * 0.35);
+      if (Math.abs(vx - ex) <= 6 && Math.abs(vy - ey) <= 6) {
+        state.easter.moonN = (state.easter.moonN || 0) + 1;
+        if (state.easter.moonN >= 3) { state.easter.moonDone = 1; eggReward('🌙', 'Лунное касание'); }
+        else { toast('🌙 Луна смотрит в ответ... ' + state.easter.moonN + '/3'); sfx('tap'); }
+        save();
+        return -1;
+      }
+    }
+    const wEg = currentSeason().id === 'winter' || state.activeSkin === 'winter' || state.activeSkin === 'frostnight';
+    if (!state.easter.snowman && wEg) {
+      const smX = Math.round(VW * 0.82), smY = Math.floor(VH * 0.42);
+      if (Math.abs(vx - smX) <= 7 && vy >= smY - 16 && vy <= smY + 1) {
+        state.easter.snowman = 1; eggReward('⛄', 'Снеговик одобряет'); save(); return -1;
+      }
+    }
+    if (!state.easter.mush) {
+      const muX = Math.round(VW * 0.3);
+      if (Math.abs(vx - muX) <= 6 && vy >= VH - 14 && vy <= VH - 2) {
+        state.easter.mush = 1; eggReward('🍄', 'Гриб за забором'); save(); return -1;
+      }
+    }
+  } catch(e) {}
   return -1;
 }
 let holdInterval = null, holdPlot = -1;
@@ -3578,8 +3754,9 @@ canvas.addEventListener('mousedown', e => { initAudio(); startHold(handlePointer
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 // ============= HUD =============
+function fmtShort(n){ n=Math.floor(n); if(n>=1e9)return (n/1e9).toFixed(1).replace('.0','')+'Млрд'; if(n>=1e6)return (n/1e6).toFixed(1).replace('.0','')+'M'; if(n>=1e4)return Math.round(n/1e3)+'K'; return n.toLocaleString('ru-RU'); }
 function updateHUD() {
-  document.getElementById('coins').textContent = '💰 ' + state.coins.toLocaleString('ru-RU');
+  document.getElementById('coins').textContent = '💰 ' + fmtShort(state.coins);
   document.getElementById('level').textContent = '⭐ ' + state.level + (state.prestige > 0 ? ` ♻${state.prestige}` : '');
   const w = currentWeather();
   const gh = isGoldenHour();
@@ -3924,11 +4101,11 @@ function openLeaderboard() {
   showLeaderboard();
 }
 function showLeaderboard() {
-  document.getElementById('tabAll').classList.add('active');
-  document.getElementById('tabSeason').classList.remove('active');
+  document.getElementById('tabAll').classList.remove('active');
+  document.getElementById('tabSeason').classList.add('active');
   document.getElementById('lbList').innerHTML = '<div class="stat-row">Загрузка…</div>';
   document.getElementById('lbModal').classList.add('active');
-  loadLeaderboard('all');
+  loadLeaderboard('season');
 }
 function switchLbTab(tab) {
   lbTab = tab;
@@ -5421,6 +5598,21 @@ async function tgRestorePurchases(manual) {
       else if (sp) setTimeout(() => toast('ℹ️ start_param: ' + sp), 1500);
       fetch(TG_SHOP_API + '/launch?user_id=' + uid + refPart);
     } catch(e) {}
+    try {
+      const sbR = await fetch(TG_SHOP_API + '/snowbonus?user_id=' + uid);
+      const sbJ = await sbR.json();
+      if (sbJ && sbJ.snow > 0) {
+        if (nyEventActive() && state.event) {
+          state.event.snow += sbJ.snow;
+          toast('🎁 +' + sbJ.snow + ' ❄ — друг пришёл по твоей ссылке!');
+          updateEventHud();
+        } else {
+          state.coins += sbJ.snow * 50;
+          toast('🎁 +' + (sbJ.snow * 50) + ' монет — друг пришёл по твоей ссылке!');
+        }
+        save();
+      }
+    } catch(e) {}
     const r = await fetch(TG_SHOP_API + '/status?user_id=' + uid);
     const j = await r.json();
     let got = false;
@@ -6586,8 +6778,9 @@ function updateMenuStats() {
 }
 function showMainMenu() { if (!mainMenuEl) return; mainMenuEl.classList.remove('hidden'); updateMenuStats(); }
 function hideMainMenu() { if (!mainMenuEl) return; mainMenuEl.classList.add('hidden'); }
+document.getElementById('menuBflyBtn').onclick = () => { document.getElementById('bflyModal').classList.add('active'); renderBfly(); };
 document.getElementById('menuPlayBtn').onclick = () => {
-  initAudio(); startMusic();
+  initAudio();
   hideMainMenu();
   if (!state.welcomeShown) setTimeout(() => document.getElementById('welcomeModal').classList.add('active'), 150);
 };
