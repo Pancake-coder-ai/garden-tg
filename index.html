@@ -484,9 +484,18 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 
 <div class="modal" id="bflyModal"><div class="modal-content">
   <h2>🦋 КОЛЛЕКЦИЯ БАБОЧЕК</h2>
-  <div style="text-align:center;font-size:7px;color:#A4E4FC;margin-bottom:8px;line-height:1.6">Бабочки сами залетают в сад.<br>Полный сет — +3⭐ и титул «Бабочковод»!</div>
+  <div style="text-align:center;font-size:7px;color:#A4E4FC;margin-bottom:8px;line-height:1.6">Бабочки сами залетают в сад, сеты меняются по сезонам.<br>Полный сет — +3⭐ и титул!</div>
   <div id="bflyGrid"></div>
   <button class="close-btn" onclick="closeBfly()">ЗАКРЫТЬ</button>
+</div></div>
+
+<div class="modal" id="rescueModal"><div class="modal-content">
+  <h2>\uD83D\uDEE1\uFE0F СТАРЫЙ СЕЙВ В ОБЛАКЕ</h2>
+  <div style="text-align:center;font-size:7px;color:#A4E4FC;margin-bottom:10px;line-height:1.7">В облаке найден сейв, защищённый PIN.<br>Если это твой прогресс — введи PIN.<br>Не спеши нажимать «начать заново»!</div>
+  <input id="rescuePin" type="number" inputmode="numeric" maxlength="4" placeholder="PIN (4 цифры)" style="width:100%;padding:10px;font-family:monospace;font-size:12px;background:#000;color:#F8B800;border:3px solid #FCFCFC;text-align:center;box-sizing:border-box;margin-bottom:8px">
+  <button class="claim-all-btn" onclick="rescueEnterPin()">\uD83D\uDD11 ВОССТАНОВИТЬ (ввести PIN)</button>
+  <button class="close-btn" style="background:#0078F8" onclick="rescueLocal()">\uD83C\uDFE0 ИГРАТЬ ЛОКАЛЬНО</button>
+  <button class="close-btn" id="rescueWipeBtn" onclick="rescueWipe()">\u26A0\uFE0F НАЧАТЬ ЗАНОВО</button>
 </div></div>
 
 <div class="modal" id="renameModal"><div class="modal-content">
@@ -534,7 +543,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.42tg • коллекция бабочек 🦋</div>
+  <div class="menu-version">v51.44tg • спасение прогресса 🛡️</div>
 </div>
 
 <div id="toasts"></div>
@@ -592,7 +601,7 @@ function scheduleNotification(hours, body) {
 }
 
 // ============= КОНФИГУРАЦИЯ =============
-const SAVE_KEY = 'garden_save_v15_rustore';
+const SAVE_KEY = 'garden_save_v15_rustore'; const SAVE_KEY_BAK = SAVE_KEY + '_bak';
 const PLOT_COUNT = 15, BASE_PLOTS = 6, PRESTIGE_MIN_LEVEL = 30, POND_LEVEL = 5, AQUA_SIZE = 12;
 const AVATARS = ['🌱','🌻','🌸','🌹','🍀','🌳','🐶','🐱','🦊','🐼','🐨','🐯','🦁','🐸','🐧','🐉','👑','💎','🌟','⚡','🔥','🌈','🍎','🎮'];
 const XOR_KEY = 0x5A;
@@ -1479,16 +1488,31 @@ function save() {
   state.timeGuard.lastKnown = Date.now();
   state.lastSaveCoins = state.coins;
   try {
+    const _prev = safeStorage.get(SAVE_KEY);
+    if (_prev) safeStorage.set(SAVE_KEY_BAK, _prev);
     safeStorage.set(SAVE_KEY, encryptSave(JSON.stringify(state)));
   } catch(e) { console.warn('Save failed:', e); }
   pushCloudSave(false);
 }
 function load() {
   try {
-    const raw = safeStorage.get(SAVE_KEY);
-    if (!raw) return null;
-    let json = decryptSave(raw);
-    if (!json) { try { JSON.parse(raw); json = raw; } catch(e) { return null; } }
+    let raw = safeStorage.get(SAVE_KEY);
+    let fromBak = false;
+    let json = null;
+    if (raw) {
+      json = decryptSave(raw);
+      if (!json) { try { JSON.parse(raw); json = raw; } catch(e) { json = null; } }
+    }
+    if (!json) {
+      const bak = safeStorage.get(SAVE_KEY_BAK);
+      if (bak) {
+        let bj = decryptSave(bak);
+        if (!bj) { try { JSON.parse(bak); bj = bak; } catch(e) { bj = null; } }
+        if (bj) { json = bj; fromBak = true; }
+      }
+    }
+    if (!json) return null;
+    if (fromBak) { try { safeStorage.set(SAVE_KEY, bak); toast('\uD83D\uDCBE Прогресс восстановлен из резервной копии'); } catch(e) {} }
     const data = JSON.parse(json);
     if (!data || typeof data !== 'object') return null;
     const def = defaultState();
@@ -3535,8 +3559,23 @@ const BFLY=[
  {id:'rad',n:'Радужная',w:3,legend:1}
 ];
 const BFLY_INT={spring:480,summer:720,autumn:720,winter:1500};
+const BFLY_W=[
+ {id:'zp',n:'Пяденица зимняя',w:15,c:['#E8E8F8','#A8A8C8']},
+ {id:'snezh',n:'Моль снежная',w:15,c:['#F8F8F8','#C0C8D8']},
+ {id:'sever',n:'Бархатница северная',w:15,c:['#8A5A2C','#503010']},
+ {id:'led',n:'Ледяница',w:15,c:['#A4E4FC','#3CBCFC']},
+ {id:'serd',n:'Сердцевидка',w:9,c:['#D84848','#880808']},
+ {id:'sova',n:'Совка серая',w:9,c:['#9858C8','#503070']},
+ {id:'polos',n:'Полосатка',w:9,c:['#B8B820','#787808']},
+ {id:'polar',n:'Полярница',w:5,c:['#58A8F8','#2858C8']},
+ {id:'medv',n:'Медведица',w:5,c:['#F87800','#984800']},
+ {id:'koroleva',n:'Снежная королева',w:3,legend:2}
+];
+const BFLY_SETS={spring:BFLY,winter:BFLY_W};
+const BFLY_ALL=BFLY.concat(BFLY_W);
+function bflySet(){ return (currentSeason().id==='winter'||nyEventActive()) ? BFLY_W : BFLY; }
 function bflyInit(){ if(!state.butterflies) state.butterflies={caught:{},title:0}; if(!state.bfly) state.bfly={active:false,next:Date.now()+60000}; }
-function pickBfly(){ let t=0; BFLY.forEach(b=>t+=b.w); let r=Math.random()*t; for(const b of BFLY){ r-=b.w; if(r<=0) return b; } return BFLY[0]; }
+function pickBfly(){ const set=bflySet(); let t=0; set.forEach(b=>t+=b.w); let r=Math.random()*t; for(const b of set){ r-=b.w; if(r<=0) return b; } return set[0]; }
 function drawBfly(){
   bflyInit();
   const B=state.bfly, now=Date.now();
@@ -3565,16 +3604,17 @@ function drawBfly(){
   ctx.fillStyle='#503010'; ctx.fillRect(x,y-2,1,5);
 }
 function catchBfly(){
-  const B=state.bfly, sp=BFLY.find(s=>s.id===B.sp);
+  const B=state.bfly, sp=bflySet().find(s=>s.id===B.sp);
   B.active=false; B.next=Date.now()+(BFLY_INT[currentSeason().id]||480)*1000*(0.5+Math.random());
   bflyInit();
   state.butterflies.caught[sp.id]=(state.butterflies.caught[sp.id]||0)+1;
   if(sp.legend){ toast('🌈 ЛЕГЕНДАРНАЯ БАБОЧКА: '+sp.n+'!!!'); sfx('reward'); vibrate([40,60,40]); }
   else { toast('🦋 Поймана: '+sp.n+'!'); sfx('reward'); vibrate(20); }
-  if(BFLY.every(s=>state.butterflies.caught[s.id])&&!state.butterflies.title){
-    state.butterflies.title=1;
+  const _set=bflySet(), _wint=_set===BFLY_W, _flag=_wint?'titleW':'title', _tname=_wint?'Снежный ловец':'Бабочковод', _sname=_wint?'ЗИМНИЙ':'ВЕСЕННИЙ';
+  if(_set.every(s=>state.butterflies.caught[s.id])&&!state.butterflies[_flag]){
+    state.butterflies[_flag]=1;
     state.prestigeStars=(state.prestigeStars||0)+3;
-    setTimeout(()=>{ toast('🏆 ВЕСЕННИЙ СЕТ СОБРАН! +3⭐ и титул «Бабочковод»!'); sfx('reward'); },800);
+    setTimeout(()=>{ toast('🏆 '+_sname+' СЕТ СОБРАН! +3⭐ и титул «'+_tname+'»!'); sfx('reward'); },800);
   }
   save();
   if(document.getElementById('bflyModal').classList.contains('active')) renderBfly();
@@ -3583,28 +3623,38 @@ function closeBfly(){
   document.getElementById('bflyModal').classList.remove('active');
   if (window.bflyAnimTimer) { clearInterval(window.bflyAnimTimer); window.bflyAnimTimer = null; }
 }
-function renderBfly(){
+function renderBfly(tab){
   bflyInit();
+  if(!tab) tab=state.butterflies.tab||((currentSeason().id==='winter'||nyEventActive())?'winter':'spring');
+  state.butterflies.tab=tab;
+  const SET=BFLY_SETS[tab];
   const g=document.getElementById('bflyGrid'); if(!g) return;
   let items='';
-  BFLY.forEach(sp=>{
+  BFLY_SETS.spring.forEach(sp=>{
     const n=state.butterflies.caught[sp.id]||0;
+    const cols=n?(sp.legend?'linear-gradient(135deg,#F83800,#F8B800,#58D854,#3CBCFC,#6844FC)':sp.c[0]):'#3C3C3C';
     items+='<div class="shop-item" style="flex-direction:column;gap:4px;padding:8px 4px;text-align:center;'+(n?'':'opacity:.55')+'">'
       +'<canvas class="bfly-cv" data-sp="'+sp.id+'" width="44" height="40" style="width:44px;height:40px;image-rendering:pixelated;background:#000;border:2px solid '+(n?'#F8B800':'#7C7C7C')+';display:block;margin:0 auto;"></canvas>'
       +'<div class="name" style="font-size:6px">'+(n?sp.n:'???')+'</div>'
       +'<div class="sub" style="font-size:6px;color:'+(n?'#F8B800':'#7C7C7C')+'">'+(n?'×'+n:(sp.legend?'легендарная':'не поймана'))+'</div></div>';
   });
-  const cnt=BFLY.filter(s=>state.butterflies.caught[s.id]).length;
-  g.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px">'+items+'</div>'
-    +'<div style="text-align:center;font-size:7px;margin-top:8px;color:#A4E4FC">Собрано: '+cnt+'/10'+(state.butterflies.title?' • 🏆 «Бабочковод»!':'')+'</div>';
+  g.innerHTML='<div class="tabs" style="margin-bottom:8px">'
+    +'<button class="tab-btn'+(tab==='spring'?' active':'')+'" onclick=\"renderBfly(\'spring\')\">🌸 ВЕСНА</button>'
+    +'<button class="tab-btn'+(tab==='winter'?' active':'')+'" onclick=\"renderBfly(\'winter\')\">❄ ЗИМА</button></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px">'+items+'</div>'
+    +'<div style="text-align:center;font-size:7px;margin-top:8px;color:#A4E4FC;line-height:1.7">Сейчас летают: '+(_w()?'❄ зимние':'🌸 весенние')+'<br>Собрано весна: '+BFLY.filter(s=>state.butterflies.caught[s.id]).length+'/10 • зима: '+BFLY_W.filter(s=>state.butterflies.caught[s.id]).length+'/10'
+    +(state.butterflies.title?' • 🏆 «Бабочковод»':'')+(state.butterflies.titleW?' • 🏆 «Снежный ловец»':'')+'</div>';
   paintBflyCells();
   if (window.bflyAnimTimer) clearInterval(window.bflyAnimTimer);
   window.bflyAnimTimer = setInterval(paintBflyCells, 170);
 }
+function _w(){ return (currentSeason().id==='winter'||nyEventActive()); }
+
 
 function bflySprite(g, sp, cx, cy, s, t){
   let c1=sp.c[0], c2=sp.c[1];
-  if (sp.legend) { const R=['#F83800','#F8B800','#58D854','#3CBCFC','#6844FC','#F878F8']; const k=Math.floor(t/180)%6; c1=R[k]; c2=R[(k+2)%6]; }
+  if (sp.legend === 2) { const R=['#FCFCFC','#A4E4FC','#58D8F8','#3CBCFC','#D8F8FC']; const k=Math.floor(t/180)%5; c1=R[k]; c2=R[(k+2)%5]; }
+  else if (sp.legend) { const R=['#F83800','#F8B800','#58D854','#3CBCFC','#6844FC','#F878F8']; const k=Math.floor(t/180)%6; c1=R[k]; c2=R[(k+2)%6]; }
   const flap = Math.floor(t/170)%2;
   const R = (a,b,w,h) => g.fillRect(cx+a*s, cy+b*s, w*s, h*s);
   g.fillStyle = c2;
@@ -3622,7 +3672,7 @@ function paintBflyCells(){
   }
   const t = Date.now();
   grid.querySelectorAll('canvas.bfly-cv').forEach(cv => {
-    const sp = BFLY.find(s => s.id === cv.dataset.sp);
+    const sp = BFLY_ALL.find(s => s.id === cv.dataset.sp);
     const n = state.butterflies.caught[sp.id] || 0;
     const g = cv.getContext('2d');
     g.clearRect(0, 0, cv.width, cv.height);
@@ -3906,18 +3956,110 @@ function ensureCloudPin() {
   setTimeout(() => alert('🔑 Твой облачный PIN: ' + state.cloudPin + '\n\nЗапиши его! Без PIN нельзя загрузить сейв на другом устройстве.'), 600);
 }
 let lastCloudPush = 0;
-function cloudSaveKey() { return state.playerName ? state.playerName.toLowerCase().replace(/\s+/g, '_') : null; }
+function tgUserId() {
+  try {
+    const t = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe;
+    return (t && t.user && t.user.id) ? String(t.user.id) : null;
+  } catch(e) { return null; }
+}
+function cloudSaveKey() {
+  const uid = tgUserId();
+  if (uid) return 'tg_' + uid;
+  return state.playerName ? state.playerName.toLowerCase().replace(/\s+/g, '_') : null;
+}
+function cloudSaveKeyLegacy() { return state.playerName ? state.playerName.toLowerCase().replace(/\s+/g, '_') : null; }
+// === v51.44: автомиграция облака ник -> tg_id ===
+let _tgMigrated = false;
+async function migrateCloudToTg() {
+  if (_tgMigrated) return;
+  const uid = tgUserId();
+  if (!uid) return;
+  const newKey = 'tg_' + uid;
+  const legacyKey = cloudSaveKeyLegacy();
+  if (legacyKey === newKey) return;
+  try {
+    const cur = await rtdbRead('saves/' + newKey + '.json');
+    if (cur && cur.data) { _tgMigrated = true; return; }
+    const old = await rtdbRead('saves/' + legacyKey + '.json');
+    if (old && old.data) {
+      await rtdbWrite('saves/' + newKey + '.json', old);
+      _tgMigrated = true;
+      toast('\u2601\uFE0F Сейв привязан к Telegram');
+    }
+  } catch(e) {}
+}
+
 function pushCloudSave(force) {
   const key = cloudSaveKey();
   if (!key || !navigator.onLine || state.offline.isOffline) return Promise.resolve(false);
+  if (state.cloudLocalOnly) return Promise.resolve(false);
   if (!force && Date.now() - lastCloudPush < 60000) return Promise.resolve(false);
+  if (!state.cloudPin && !window._rescueChecked) {
+    window._rescueChecked = true;
+    return pullCloudSave().then(snap => {
+      if (snap && snap.data && snap.pinHash) { openRescueModal(snap); return false; }
+      return doCloudPush(force);
+    }).catch(() => doCloudPush(force));
+  }
+  return doCloudPush(force);
+}
+function doCloudPush(force) {
   if (!state.cloudPin) ensureCloudPin();
   lastCloudPush = Date.now();
+  const key = cloudSaveKey();
   const payload = {data: xorWithPin(encryptSave(JSON.stringify(state)), state.cloudPin), pinHash: hashPin(state.cloudPin), time: state.lastSave, ver: 46};
-  return rtdbWrite('saves/' + key, payload)
+  const tmpKey = 'saves/' + key + '_tmp';
+  return rtdbWrite(tmpKey, payload)
+    .then(() => rtdbRead(tmpKey))
+    .then(v => { if (!v || v.time !== payload.time) throw new Error('tmp verify failed'); return rtdbWrite('saves/' + key, payload); })
+    .then(() => rtdbWrite(tmpKey, null))
     .then(() => { state.cloudSyncedAt = Date.now(); pushGardenShowcase(); return true; })
-    .catch(e => { if (!window._cloudWarned) { window._cloudWarned = true; setTimeout(() => showEventBanner('☁️ Облако не синкается! Открой «СЕЙВ» → «Перезаписать облако»'), 2000); } return false; });
+    .catch(e => { if (!window._cloudWarned) { window._cloudWarned = true; setTimeout(() => showEventBanner('\u2601\uFE0F Облако не синкается! Открой «СЕЙВ» → «Перезаписать облако»'), 2000); } return false; });
 }
+
+// === v51.44: модалка спасения (анти-снос) ===
+function openRescueModal(snap) {
+  window._rescueSnap = snap;
+  const m = document.getElementById('rescueModal');
+  if (!m) return;
+  const inp = document.getElementById('rescuePin');
+  if (inp) inp.value = '';
+  closeRescueConfirm();
+  m.classList.add('active');
+  if (typeof sfx === 'function') sfx('error');
+  if (typeof vibrate === 'function') vibrate([60, 60, 60]);
+}
+function closeRescueConfirm() {
+  window._rescueConfirm = false;
+  const b = document.getElementById('rescueWipeBtn');
+  if (b) b.textContent = '⚠️ НАЧАТЬ ЗАНОВО';
+}
+window.rescueEnterPin = function() {
+  const v = (document.getElementById('rescuePin').value || '').trim();
+  const snap = window._rescueSnap;
+  if (!snap) { document.getElementById('rescueModal').classList.remove('active'); return; }
+  if (hashPin(v) !== snap.pinHash) { toast('Неверный PIN'); if (typeof sfx === 'function') sfx('error'); return; }
+  state.cloudPin = v;
+  save();
+  document.getElementById('rescueModal').classList.remove('active');
+  toast('\uD83D\uDD11 PIN принят, облако подключено');
+};
+window.rescueLocal = function() {
+  state.cloudLocalOnly = true;
+  save();
+  document.getElementById('rescueModal').classList.remove('active');
+  toast('\uD83C\uDFE0 Играем локально, облако не трогаем');
+};
+window.rescueWipe = function() {
+  if (!window._rescueConfirm) { window._rescueConfirm = true; document.getElementById('rescueWipeBtn').textContent = 'ТОЧНО СТЁРЕТЬ СТАРЫЙ СЕЙВ?'; return; }
+  window._rescueConfirm = false;
+  state.cloudLocalOnly = false;
+  state.cloudPin = '';
+  document.getElementById('rescueModal').classList.remove('active');
+  ensureCloudPin();
+  pushCloudSave(true);
+  toast('\u26A0\uFE0F Новый сейв пошёл в облако (старое перезаписывается)');
+};
 
 function pullCloudSave() {
   if (!cloudSaveKey()) return Promise.resolve(null);
@@ -6835,6 +6977,7 @@ async function init() {
         tgCheckRefs();
       }
     } catch(e) {}
+    try { migrateCloudToTg(); } catch(e) {}
     updateStreak();
     applyOfflineGrowth();
     rollGoldenHour();
