@@ -290,6 +290,11 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
 </head>
 <body>
 <div id="loading"><div class="spinner"></div>ЗАГРУЗКА...</div>
+<div id="gardenLoader" style="display:none;position:fixed;inset:0;z-index:10000;background:radial-gradient(circle at 50% 32%,#0e2a4a 0%,#000 78%);flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+  <canvas id="loaderCanvas" width="180" height="120" style="width:270px;height:180px;image-rendering:pixelated;border:3px solid #FCFCFC;background:#000;"></canvas>
+  <div style="font-family:monospace;font-size:12px;color:#A4E4FC;letter-spacing:2px;text-shadow:2px 2px 0 #000;">ГРУЗИМ ТВОЙ САД<span id="loaderDots">...</span></div>
+  <div id="loaderTip" style="font-family:monospace;font-size:8px;color:#F8B800;max-width:290px;text-align:center;line-height:1.7;text-shadow:1px 1px 0 #000;min-height:26px;"></div>
+</div>
 <div id="game-area">
   <canvas id="canvas"></canvas>
   <div id="hud">
@@ -543,7 +548,7 @@ background-size:80px 16px;animation:garlandBlink 1.2s infinite alternate}
   <button class="menu-btn menu-sm orange" id="menuRenameBtn" style="max-width:340px;width:100%;min-height:38px;font-size:7px">✏️ СМЕНИТЬ ИМЯ И АВАТАР</button>
   <button class="menu-btn menu-sm" id="menuRestoreBtn" style="width:100%;background:#3C3C3C;min-height:36px;font-size:7px">♻️ ВОССТАНОВИТЬ АККАУНТ</button>
   <a class="privacy-link" href="https://pancake-coder-ai.github.io/garden-privacy/" target="_blank" rel="noopener">🔒 Политика конфиденциальности</a>
-  <div class="menu-version">v51.44tg • спасение прогресса 🛡️</div>
+  <div class="menu-version">v51.45tg • грузим твой сад 🌱</div>
 </div>
 
 <div id="toasts"></div>
@@ -2757,6 +2762,7 @@ function render() {
       mainCtx.clearRect(0,0,W,H);
       mainCtx.imageSmoothingEnabled = false;
       mainCtx.drawImage(offscreen, 0, 0, VW, VH, 0, 0, W, H);
+      window._firstFrame = true;
     } catch(e) { console.warn('render error:', e); }
     requestAnimationFrame(loop);
   }
@@ -3579,6 +3585,7 @@ function pickBfly(){ const set=bflySet(); let t=0; set.forEach(b=>t+=b.w); let r
 function drawBfly(){
   bflyInit();
   const B=state.bfly, now=Date.now();
+  if (!window._firstFrame || (typeof mainMenuEl !== 'undefined' && mainMenuEl && !mainMenuEl.classList.contains('hidden'))) { B.last = now; return; }
   if(!B.active){
     if(now>=B.next){
       B.active=true; const sp=pickBfly();
@@ -4065,6 +4072,82 @@ function pullCloudSave() {
   if (!cloudSaveKey()) return Promise.resolve(null);
   return rtdbRead('saves/' + cloudSaveKey()).catch(e => null);
 }
+// === v51.45: экран «Грузим твой сад» ===
+const LOADER_TIPS = [
+  'Совет: поливай грядки дважды — урожай созреет быстрее',
+  'Бабочки чаще залетают весной. Особенно Радужная…',
+  'Загляни за забор. Там что-то растёт.',
+  'Ночью в небе можно найти секрет. Три раза.',
+  'Снежная почта принимает посылки до 7 января',
+  'Питомцы собирают урожай, пока ты отдыхаешь',
+  'Смена ника больше не стирает прогресс. Проверено!'
+];
+let _loaderRAF = null;
+function showGardenLoader() {
+  const el = document.getElementById('gardenLoader');
+  if (!el || el.style.display === 'flex') return;
+  el.style.display = 'flex';
+  window._loaderStart = Date.now();
+  let ti = Math.floor(Math.random() * LOADER_TIPS.length);
+  const tipEl = document.getElementById('loaderTip');
+  if (tipEl) tipEl.textContent = LOADER_TIPS[ti];
+  clearInterval(window._loaderTipTimer);
+  window._loaderTipTimer = setInterval(() => {
+    ti = (ti + 1) % LOADER_TIPS.length;
+    if (tipEl) tipEl.textContent = LOADER_TIPS[ti];
+  }, 2600);
+  let di = 0;
+  const dotsEl = document.getElementById('loaderDots');
+  clearInterval(window._loaderDotsTimer);
+  window._loaderDotsTimer = setInterval(() => { di = (di + 1) % 4; if (dotsEl) dotsEl.textContent = '.'.repeat(di); }, 350);
+  startLoaderAnim();
+  const tryHide = () => {
+    const shown = Date.now() - (window._loaderStart || 0);
+    if ((window._firstFrame && shown > 1400) || shown > 12000) { hideGardenLoader(); return; }
+    setTimeout(tryHide, 120);
+  };
+  setTimeout(tryHide, 250);
+}
+function hideGardenLoader() {
+  const el = document.getElementById('gardenLoader');
+  if (!el || el.style.display !== 'flex') return;
+  el.style.transition = 'opacity .35s'; el.style.opacity = '0';
+  setTimeout(() => { el.style.display = 'none'; el.style.opacity = '1'; el.style.transition = ''; }, 400);
+  clearInterval(window._loaderTipTimer);
+  clearInterval(window._loaderDotsTimer);
+  if (_loaderRAF) cancelAnimationFrame(_loaderRAF);
+  _loaderRAF = null;
+}
+function startLoaderAnim() {
+  const cv = document.getElementById('loaderCanvas');
+  if (!cv) return;
+  const g = cv.getContext('2d');
+  if (_loaderRAF) cancelAnimationFrame(_loaderRAF);
+  const loop = (t) => {
+    const s = (t / 1000) % 4;
+    g.fillStyle = '#000'; g.fillRect(0, 0, 180, 120);
+    // звёзды
+    for (let i = 0; i < 14; i++) { g.fillStyle = (i * 37 + Math.floor(t / 300)) % 3 ? '#3C3C3C' : '#FCFCFC'; g.fillRect((i * 53) % 176, (i * 29) % 70, 2, 2); }
+    // луна
+    g.fillStyle = '#FCFCFC'; g.fillRect(140, 14, 14, 14); g.fillStyle = '#BCBCBC'; g.fillRect(143, 17, 4, 4);
+    // земля
+    g.fillStyle = '#503010'; g.fillRect(0, 96, 180, 24);
+    g.fillStyle = '#7C4C1C'; g.fillRect(0, 96, 180, 4);
+    // росток по фазам
+    const stemH = s < 1 ? Math.floor(s * 22) : s < 2 ? 22 : 26;
+    g.fillStyle = '#00A800'; g.fillRect(87, 96 - stemH, 5, stemH);
+    if (s >= 1) { g.fillRect(74, 96 - stemH + 3, 14, 5); g.fillRect(92, 96 - stemH + 8, 13, 5); }
+    if (s >= 2) { g.fillRect(70, 96 - stemH, 6, 6); g.fillRect(104, 96 - stemH + 4, 6, 6); }
+    if (s >= 3) {
+      g.fillStyle = '#F83800'; g.fillRect(80, 96 - stemH - 12, 20, 12);
+      g.fillStyle = '#F8B800'; g.fillRect(85, 96 - stemH - 8, 10, 8);
+      g.fillStyle = '#FCFCFC'; g.fillRect(76, 96 - stemH - 14, 3, 3); g.fillRect(102, 96 - stemH - 10, 3, 3);
+    }
+    _loaderRAF = requestAnimationFrame(loop);
+  };
+  _loaderRAF = requestAnimationFrame(loop);
+}
+
 async function checkCloudRestore(manual) {
   const key = cloudSaveKey();
   if (!key) { if (manual) toast('Сначала введи имя'); return; }
@@ -4074,6 +4157,7 @@ async function checkCloudRestore(manual) {
   if (!snap || !snap.data) { if (manual) toast('В облаке пусто'); return; }
   const cloudNewer = snap.time > (state.lastSave || 0) + 5000;
   if (!manual && !cloudNewer) return;
+  if (!manual) { if (typeof showEventBanner === 'function') showEventBanner('☁️ В облаке сейв новее — загрузить: СЕЙВ → «Загрузить из облака»'); return; }
   const d = new Date(snap.time);
   const when = d.toLocaleDateString() + ' ' + d.toLocaleTimeString();
   if (!confirm('☁️ Облачный сейв от ' + when + (cloudNewer ? ' (НОВЕЕ локального!)' : ' (старее локального)') + '.\nЗагрузить его? Текущий прогресс заменится.')) return;
@@ -6922,6 +7006,7 @@ function showMainMenu() { if (!mainMenuEl) return; mainMenuEl.classList.remove('
 function hideMainMenu() { if (!mainMenuEl) return; mainMenuEl.classList.add('hidden'); }
 document.getElementById('menuBflyBtn').onclick = () => { document.getElementById('bflyModal').classList.add('active'); renderBfly(); };
 document.getElementById('menuPlayBtn').onclick = () => {
+  showGardenLoader();
   initAudio();
   hideMainMenu();
   if (!state.welcomeShown) setTimeout(() => document.getElementById('welcomeModal').classList.add('active'), 150);
@@ -7118,10 +7203,14 @@ window.addEventListener('popstate', () => {
     setInterval(() => { if (Date.now() > npcNext) spawnNpc(); }, 30000);
     setInterval(generateQuests, 3600000);
     setInterval(() => { if (Date.now() - state.stats.weeklyStart > 7 * 86400000) { state.stats.weeklyEarned = 0; state.stats.weeklyStart = Date.now(); } }, 3600000);
-    setTimeout(() => {
+    const _hideLoading = () => {
       const el = document.getElementById('loading');
-      if (el) { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 500); }
-    }, 400);
+      if (!el) return;
+      if (window._firstFrame || performance.now() > 8000) {
+        el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 500);
+      } else setTimeout(_hideLoading, 100);
+    };
+    setTimeout(_hideLoading, 100);
     setTimeout(() => {
       const n = countReadyPlots();
       if (n > 0) { showEventBanner(`🌾 СОЗРЕЛО ГРЯДОК: ${n}`); sfx('ready'); }
